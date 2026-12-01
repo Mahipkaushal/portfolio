@@ -1,0 +1,12 @@
+---
+/** Small monospace uppercase label placed above a heading. */
+export interface Props {
+  as?: 'p' | 'span' | 'div' | undefined;
+}
+
+const { as: Tag = 'p' } = Astro.props;
+---
+
+<Tag class="font-mono text-xs leading-snug font-medium tracking-wide text-primary uppercase">
+  <slot />
+</Tag>

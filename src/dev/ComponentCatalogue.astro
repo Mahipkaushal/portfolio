@@ -1,0 +1,178 @@
+---
+/**
+ * DEV ONLY. Visual catalogue of shared components in both themes.
+ * Served at /dev/components/ by the dev server; never built for production
+ * (see devComponentCatalogue() in astro.config.mjs).
+ *
+ * All text here is neutral sample copy, not portfolio content.
+ */
+import { ArrowRight } from 'lucide-react';
+import ButtonLink from '@/components/shared/ButtonLink.astro';
+import Container from '@/components/shared/Container.astro';
+import { ContentCard } from '@/components/shared/ContentCard';
+import Eyebrow from '@/components/shared/Eyebrow.astro';
+import SectionHeading from '@/components/shared/SectionHeading.astro';
+import { Badge, badgeVariants } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { cn } from '@/lib/utils';
+
+const themes = ['dark', 'light'] as const;
+const swatches = [
+  'background',
+  'card',
+  'secondary',
+  'muted',
+  'border',
+  'input',
+  'foreground',
+  'muted-foreground',
+  'primary',
+  'primary-strong',
+  'ring',
+] as const;
+// Full class names, so Tailwind's scanner can see them.
+const typeSteps = [
+  ['text-4xl', '4xl'],
+  ['text-3xl', '3xl'],
+  ['text-2xl', '2xl'],
+  ['text-xl', 'xl'],
+  ['text-lg', 'lg'],
+  ['text-base', 'base'],
+  ['text-sm', 'sm'],
+  ['text-xs', 'xs'],
+] as const;
+const groupTitle =
+  'mt-12 mb-4 font-mono text-sm font-medium tracking-wide text-muted-foreground uppercase';
+---
+
+<BaseLayout title="Component catalogue (dev)" theme="dark" noindex>
+  <Container size="wide">
+    <div class="grid gap-4 py-12">
+      <Eyebrow>Development only</Eyebrow>
+      <h1 class="text-4xl font-bold">Component catalogue</h1>
+      <p>Shared primitives rendered in both themes. Sample copy is placeholder text.</p>
+    </div>
+  </Container>
+
+  {themes.map((theme) => (
+    <section
+      data-theme={theme}
+      aria-labelledby={`theme-${theme}`}
+      class="bg-background py-12 text-foreground"
+    >
+      <Container size="wide">
+        <h2 id={`theme-${theme}`} class="mb-8 text-3xl font-semibold">
+          {theme === 'dark' ? 'Dark theme' : 'Light theme'}
+        </h2>
+
+        <h3 class={groupTitle}>Colour tokens</h3>
+        <ul role="list" class="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-4">
+          {swatches.map((name) => (
+            <li class="flex items-center gap-3 text-sm">
+              <span
+                class="size-10 shrink-0 rounded-md border border-border"
+                style={`background: var(--${name})`}
+              />
+              <code class="font-mono">--{name}</code>
+            </li>
+          ))}
+        </ul>
+
+        <h3 class={groupTitle}>Type scale</h3>
+        <div class="grid gap-3">
+          {typeSteps.map(([className, label]) => (
+            <p class={className}>
+              <span class="inline-block min-w-28 font-mono text-sm text-muted-foreground">
+                text-{label}
+              </span>
+              The quick brown fox
+            </p>
+          ))}
+          <p class="font-heading text-2xl">Space Grotesk heading face</p>
+          <p>
+            Inter body face, with an <em>italic</em> and <strong>semibold</strong> sample.
+          </p>
+          <p>
+            <code class="font-mono">JetBrains Mono</code> for code and
+            <span class="font-mono text-sm text-muted-foreground">metadata labels</span>.
+          </p>
+        </div>
+
+        <h3 class={groupTitle}>Section heading</h3>
+        <SectionHeading
+          level={3}
+          eyebrow="Eyebrow label"
+          title="Section heading sample"
+          lede="An optional lede sentence sits below the heading at a readable width."
+        />
+
+        <h3 class={groupTitle}>Buttons and links</h3>
+        <div class="flex flex-wrap items-center gap-4">
+          <ButtonLink href="/">
+            Primary action
+            <ArrowRight aria-hidden="true" data-icon="inline-end" />
+          </ButtonLink>
+          <ButtonLink href="/" variant="outline">
+            Outline action
+          </ButtonLink>
+          <ButtonLink href="/" variant="ghost">
+            Ghost action
+          </ButtonLink>
+          <a href="/" class="text-primary underline underline-offset-4 hover:text-primary-strong">
+            Inline text link
+          </a>
+        </div>
+
+        <h3 class={groupTitle}>Badges</h3>
+        <div class="flex flex-wrap items-center gap-2">
+          <Badge variant="outline" className="font-mono">
+            Outline badge
+          </Badge>
+          <Badge variant="secondary" className="font-mono">
+            Secondary badge
+          </Badge>
+          <Badge>Default badge</Badge>
+          <a href="/" class={cn(badgeVariants({ variant: 'outline' }), 'min-h-6 font-mono')}>
+            Linked badge
+          </a>
+        </div>
+
+        <h3 class={groupTitle}>Cards</h3>
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-6">
+          <ContentCard title="Linked card" href="/" headingLevel={4}>
+            <span slot="meta">Meta row</span>
+            <p>The whole card is clickable through a stretched heading link.</p>
+            <Fragment slot="footer">
+              <Badge variant="outline" className="font-mono">
+                Tag
+              </Badge>
+              <Badge variant="outline" className="font-mono">
+                Tag
+              </Badge>
+            </Fragment>
+          </ContentCard>
+          <ContentCard title="Static card" headingLevel={4}>
+            <p>A card without a link: no hover lift, no focus stop.</p>
+          </ContentCard>
+        </div>
+
+        <h3 class={groupTitle}>Prose</h3>
+        <div class="prose max-w-measure prose-lg">
+          <p>
+            Long-form text is constrained to a readable measure. Spacing comes from the typography
+            plugin, and <a href="/">inline links</a> keep a visible underline.
+          </p>
+          <ul>
+            <li>List item one</li>
+            <li>List item two</li>
+          </ul>
+          <blockquote>A blockquote uses the accent rule and muted text.</blockquote>
+          <pre><code>const sample = 'code block';</code></pre>
+        </div>
+
+        <Separator className="mt-12" />
+      </Container>
+    </section>
+  ))}
+</BaseLayout>

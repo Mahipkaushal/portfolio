@@ -1,0 +1,30 @@
+---
+/**
+ * A link styled as a shadcn Button. All calls to action on this site navigate,
+ * so they are real <a> elements: middle-click, copy-link, and no-JS all work.
+ *
+ * Uses `buttonVariants` directly rather than `<Button asChild>`: Radix `Slot`
+ * cannot reach an element passed across the Astro -> React boundary, and this
+ * keeps the link free of any React runtime.
+ */
+import type { VariantProps } from 'class-variance-authority';
+import { cn } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button';
+
+type ButtonVariantProps = VariantProps<typeof buttonVariants>;
+
+export interface Props {
+  href: string;
+  variant?: ButtonVariantProps['variant'] | undefined;
+  size?: ButtonVariantProps['size'] | undefined;
+  class?: string | undefined;
+  /** Optional download filename hint (e.g. for a resume PDF). */
+  download?: string | boolean | undefined;
+}
+
+const { href, variant = 'default', size = 'default', class: className, download } = Astro.props;
+---
+
+<a class={cn(buttonVariants({ variant, size }), className)} href={href} download={download}>
+  <slot />
+</a>

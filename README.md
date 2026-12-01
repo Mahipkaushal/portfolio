@@ -6,13 +6,21 @@ It is a static site built with [Astro](https://astro.build/) and TypeScript. Eve
 prerendered at build time into `dist/` and served as plain files by Nginx; production runs no
 application server.
 
+UI is styled with [Tailwind CSS](https://tailwindcss.com/) and
+[shadcn/ui](https://ui.shadcn.com/) components (Radix primitives), with
+[Motion](https://motion.dev/) for animation and [Lucide](https://lucide.dev/) icons. React
+components render to static HTML unless a page needs them to be interactive. See
+[ADR 0007](docs/adr/0007-utility-first-styling-stack.md).
+
 > **Status:** foundation only. The site currently builds a single placeholder page. Portfolio
 > content is added later from a separately supplied, owner-approved content document.
 
 ## Prerequisites
 
-- **Node.js 24 LTS.** The exact major is in [`.nvmrc`](.nvmrc). With nvm, run `nvm use`
-  (nvm-windows: `nvm use 24`).
+- **Node.js 24 LTS.** The major version is in [`.nvmrc`](.nvmrc). With nvm, run `nvm use`
+  (nvm-windows: `nvm use 24.23.0` or later). On Windows, use **24.23 or later**: earlier 24.x
+  releases crash at the end of the build (see
+  [ADR 0005](docs/adr/0005-toolchain-versions.md#local-windows-builds)).
 - **npm 10 or later** (bundled with Node 24).
 
 ## Setup
@@ -22,32 +30,57 @@ npm ci
 npm run dev
 ```
 
-The dev server runs at <http://localhost:4321/>.
+The dev server runs at <http://localhost:4321/>. While it is running, a catalogue of the shared
+components in both themes is available at <http://localhost:4321/dev/components/>. That page
+exists only in the dev server and is never part of a production build.
 
 ## Scripts
 
-| Command                | What it does                                                         |
-| ---------------------- | -------------------------------------------------------------------- |
-| `npm run dev`          | Start the local dev server with hot reload.                          |
-| `npm run build`        | Type-check (`astro check`), then build the static site into `dist/`. |
-| `npm run preview`      | Serve the built `dist/` locally to test the production output.       |
-| `npm run check`        | Type-check `.astro` and TypeScript files only.                       |
-| `npm run lint`         | Run ESLint (TypeScript, Astro, and accessibility rules).             |
-| `npm run lint:fix`     | Run ESLint and apply automatic fixes.                                |
-| `npm run format`       | Format all files with Prettier.                                      |
-| `npm run format:check` | Check formatting without writing changes.                            |
-| `npm run verify`       | Run every quality gate: format check, lint, type-check, and build.   |
+| Command                  | What it does                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `npm run dev`            | Start the local dev server with hot reload.                                    |
+| `npm run build`          | Type-check (`astro check`), then build the static site into `dist/`.           |
+| `npm run preview`        | Serve the built `dist/` locally to test the production output.                 |
+| `npm run check`          | Type-check `.astro` and TypeScript files only.                                 |
+| `npm run check:contrast` | Check the colour tokens against WCAG 2.2 AA contrast ratios.                   |
+| `npm run lint`           | Run ESLint (TypeScript, Astro, and accessibility rules).                       |
+| `npm run lint:fix`       | Run ESLint and apply automatic fixes.                                          |
+| `npm run format`         | Format all files with Prettier.                                                |
+| `npm run format:check`   | Check formatting without writing changes.                                      |
+| `npm run verify:dist`    | Check `dist/`: fonts emitted, every internal link and asset resolves.          |
+| `npm run test:e2e`       | Browser tests (Playwright + axe) against the built `dist/` at four widths.     |
+| `npm run verify`         | Every static quality gate: format, lint, contrast, type-check, build, `dist/`. |
 
-Run `npm run verify` before opening a pull request. CI runs the same checks.
+Before opening a pull request, run:
+
+```sh
+npm run verify && npm run test:e2e
+```
+
+CI runs the same checks. The first time you run browser tests on a machine, install the browser
+with `npx playwright install chromium`.
 
 ## Project layout
 
 ```text
-.github/workflows/   CI workflows
-docs/adr/            Architecture decision records
-src/pages/           Routes (file-based routing)
-astro.config.mjs     Astro configuration, including the production origin
-eslint.config.js     ESLint flat config
+.github/workflows/      CI workflows
+docs/adr/               Architecture decision records
+public/                 Files served as-is (favicon)
+scripts/                Build-time checks (contrast, build output) and the Windows build fix
+src/components/ui/      shadcn/ui components (generated, then owned and edited here)
+src/components/         Our components, grouped by feature (navigation/, shared/, ...)
+src/config/site.ts      Site name, primary navigation, approved contact links
+src/dev/                Dev-only pages (component catalogue); never built
+src/layouts/            Page layouts (BaseLayout, EditorialLayout)
+src/lib/                TypeScript helpers (`cn` in utils.ts, navigation helpers)
+src/pages/              Routes (file-based routing)
+src/styles/tokens.css   Theme colour tokens: the single source of truth for colour
+src/styles/global.css   Tailwind entry point: theme mapping and minimal base styles
+tests/e2e/              Playwright browser tests
+astro.config.mjs        Astro configuration: origin, React, Tailwind, fonts, dev catalogue
+components.json         shadcn/ui configuration
+eslint.config.js        ESLint flat config
+playwright.config.ts    Browser test configuration and viewport projects
 ```
 
 The directory structure grows as features are added; folders are created when they are needed.

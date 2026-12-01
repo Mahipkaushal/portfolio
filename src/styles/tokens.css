@@ -1,0 +1,80 @@
+/*
+ * Theme colour tokens: the single source of truth for colour.
+ *
+ * Names follow shadcn/ui's semantic convention, so shadcn components pick up
+ * the palette automatically. They are exposed to Tailwind as utilities
+ * (`bg-background`, `text-muted-foreground`, `border-border`, ...) by the
+ * `@theme inline` block in global.css.
+ *
+ * Themes are page-level: the layout sets `data-theme="dark"` (homepage, atlas,
+ * lab) or `data-theme="light"` (editorial pages) on <html>. A section can also
+ * set its own `data-theme`.
+ *
+ * Every text/background and control/background pairing is checked for
+ * WCAG 2.2 AA contrast by scripts/check-contrast.ts (npm run check:contrast).
+ * Keep opaque values as 6-digit hex so the checker can read them.
+ */
+
+/* ---- Dark: charcoal surfaces, warm off-white text, cyan/teal accent ---- */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --background: #0f1113;
+  --foreground: #ece8e1;
+  --card: #16191c;
+  --card-foreground: #ece8e1;
+  --popover: #16191c;
+  --popover-foreground: #ece8e1;
+  --secondary: #1d2125;
+  --secondary-foreground: #ece8e1;
+  --muted: #1d2125;
+  --muted-foreground: #a8a39a;
+
+  /* Brand accent. `primary-strong` is the hover/emphasis step. */
+  --primary: #4fd1c5;
+  --primary-strong: #8ae6dc;
+  --primary-foreground: #0b0d0e;
+
+  /* Subtle accent tint, used by shadcn for hover backgrounds. */
+  --accent: #4fd1c51f;
+  --accent-foreground: #ece8e1;
+
+  --destructive: #f2827a;
+
+  --border: #2a3035;
+  --input: #6b757d;
+  --ring: #8ae6dc;
+  --selection: #4fd1c540;
+  --elevation: 0 1px 2px #00000066, 0 8px 24px #00000059;
+}
+
+/* ---- Light: warm off-white surfaces, near-black text, deep teal accent ---- */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --background: #f7f4ee;
+  --foreground: #16181a;
+  --card: #fffdf9;
+  --card-foreground: #16181a;
+  --popover: #fffdf9;
+  --popover-foreground: #16181a;
+  --secondary: #ffffff;
+  --secondary-foreground: #16181a;
+  --muted: #efebe3;
+  --muted-foreground: #55534e;
+
+  --primary: #0b6e69;
+  --primary-strong: #074e4a;
+  --primary-foreground: #ffffff;
+
+  --accent: #0b6e6914;
+  --accent-foreground: #16181a;
+
+  --destructive: #b42318;
+
+  --border: #e2ddd3;
+  --input: #8c8578;
+  --ring: #0b6e69;
+  --selection: #0b6e6929;
+  --elevation: 0 1px 2px #16181a14, 0 8px 24px #16181a0f;
+}

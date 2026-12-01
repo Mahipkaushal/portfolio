@@ -1,9 +1,40 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig, fontProviders } from 'astro/config';
 
 // Canonical production origin. Used for canonical URLs, the sitemap, and
 // Open Graph metadata. This is the single place the production origin is set.
 const SITE_ORIGIN = 'https://mahipkaushal.com';
+
+// Fonts are self-hosted from locally installed @fontsource-variable packages,
+// whose versions are pinned by package-lock.json. The local provider reads the
+// files from node_modules, so builds need no network access for fonts.
+// All three families are SIL Open Font License 1.1 and are variable fonts:
+// one file per style covers the full weight range. Latin subset only.
+const fontFile = (/** @type {string} */ pkg, /** @type {string} */ file) =>
+  `@fontsource-variable/${pkg}/files/${file}`;
+
+/**
+ * Registers the component catalogue at /dev/components/ in the dev server only.
+ * The route is never injected during `astro build`, so it cannot reach production.
+ * @returns {import('astro').AstroIntegration}
+ */
+function devComponentCatalogue() {
+  return {
+    name: 'dev-component-catalogue',
+    hooks: {
+      'astro:config:setup': ({ command, injectRoute }) => {
+        if (command !== 'dev') return;
+        injectRoute({
+          pattern: '/dev/components',
+          entrypoint: './src/dev/ComponentCatalogue.astro',
+          prerender: true,
+        });
+      },
+    },
+  };
+}
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
@@ -20,4 +51,66 @@ export default defineConfig({
   build: {
     format: 'directory',
   },
+
+  // React renders shadcn/Radix components. Without a `client:*` directive they
+  // are rendered to static HTML at build time and ship no JavaScript; hydrate
+  // only genuinely interactive components (see ADR 0007).
+  integrations: [react(), devComponentCatalogue()],
+
+  vite: {
+    plugins: [tailwindcss()],
+  },
+
+  fonts: [
+    {
+      name: 'Space Grotesk',
+      cssVariable: '--font-space-grotesk',
+      provider: fontProviders.local(),
+      options: {
+        variants: [
+          {
+            src: [fontFile('space-grotesk', 'space-grotesk-latin-wght-normal.woff2')],
+            weight: '300 700',
+            style: 'normal',
+          },
+        ],
+      },
+      fallbacks: ['system-ui', 'sans-serif'],
+    },
+    {
+      name: 'Inter',
+      cssVariable: '--font-inter',
+      provider: fontProviders.local(),
+      options: {
+        variants: [
+          {
+            src: [fontFile('inter', 'inter-latin-wght-normal.woff2')],
+            weight: '100 900',
+            style: 'normal',
+          },
+          {
+            src: [fontFile('inter', 'inter-latin-wght-italic.woff2')],
+            weight: '100 900',
+            style: 'italic',
+          },
+        ],
+      },
+      fallbacks: ['system-ui', 'sans-serif'],
+    },
+    {
+      name: 'JetBrains Mono',
+      cssVariable: '--font-jetbrains-mono',
+      provider: fontProviders.local(),
+      options: {
+        variants: [
+          {
+            src: [fontFile('jetbrains-mono', 'jetbrains-mono-latin-wght-normal.woff2')],
+            weight: '100 800',
+            style: 'normal',
+          },
+        ],
+      },
+      fallbacks: ['ui-monospace', 'monospace'],
+    },
+  ],
 });

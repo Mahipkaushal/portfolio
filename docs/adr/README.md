@@ -4,13 +4,15 @@ Short records of significant technical decisions: the context, the decision, and
 Add a new record rather than rewriting an accepted one; mark superseded records as such and link
 to their replacement.
 
-| ADR                                                       | Title                                         | Status   |
-| --------------------------------------------------------- | --------------------------------------------- | -------- |
-| [0001](0001-astro-static-output.md)                       | Astro with fully static output                | Accepted |
-| [0002](0002-local-content-provider-boundary.md)           | Local content behind a provider boundary      | Accepted |
-| [0003](0003-svg-typescript-atlas.md)                      | Engineering Atlas as SVG and TypeScript       | Accepted |
-| [0004](0004-ci-built-artifact-static-nginx-deployment.md) | CI-built artifact, static Nginx deployment    | Accepted |
-| [0005](0005-toolchain-versions.md)                        | Toolchain versions and deviations from latest | Accepted |
+| ADR                                                       | Title                                                             | Status                    |
+| --------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------- |
+| [0001](0001-astro-static-output.md)                       | Astro with fully static output                                    | Accepted                  |
+| [0002](0002-local-content-provider-boundary.md)           | Local content behind a provider boundary                          | Accepted                  |
+| [0003](0003-svg-typescript-atlas.md)                      | Engineering Atlas as SVG and TypeScript                           | Accepted                  |
+| [0004](0004-ci-built-artifact-static-nginx-deployment.md) | CI-built artifact, static Nginx deployment                        | Accepted                  |
+| [0005](0005-toolchain-versions.md)                        | Toolchain versions and deviations from latest                     | Accepted                  |
+| [0006](0006-design-tokens-themes-and-navigation.md)       | Design tokens, page themes, fonts, and no-JS navigation           | Partly superseded by 0007 |
+| [0007](0007-utility-first-styling-stack.md)               | Utility-first styling: Tailwind, shadcn/ui, Radix, Motion, Lucide | Accepted                  |
 
 ## Template
 
@@ -37,8 +39,10 @@ decision recorded as a new ADR.
 - **No application server in production.** Nginx serves static files. No Node.js process, no
   Docker container (ADR 0001, ADR 0004).
 - **No database or API** for content that can be generated at build time.
-- **No client framework** (React, Svelte, etc.), component library, state-management library, or
-  animation library by default. Add one only when a specific component demonstrably needs it.
+- **No additional UI frameworks or libraries.** The owner chose the styling and UI stack in
+  ADR 0007: Tailwind CSS, shadcn/ui on Radix, Motion, Lucide, and React through Astro. Don't add
+  another component library, icon set, animation library, or state-management library alongside
+  them. React components render statically unless genuinely interactive.
 - **No WebGL/3D or graph-visualisation library** for the atlas until SVG and TypeScript are shown
   to be insufficient (ADR 0003).
 - **No invented project content.** Domains, work items, case studies, experience, metrics, and

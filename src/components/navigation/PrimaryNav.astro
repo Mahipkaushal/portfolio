@@ -1,0 +1,94 @@
+---
+/**
+ * Primary site navigation.
+ *
+ * Wide viewports: links shown inline.
+ * Narrow viewports: links live in a native popover opened by a "Menu" button.
+ * The Popover API supplies open/close, Escape, light dismiss, focus return,
+ * and the button's expanded state, so this component ships no JavaScript.
+ * Browsers without popover support show the links at all widths.
+ *
+ * Styling is Tailwind, except the small scoped block below: it must override
+ * the browser's built-in popover styles inside a feature query and a media
+ * query, which utilities cannot express cleanly. See ADR 0007.
+ */
+import { Menu } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
+import { PRIMARY_NAV } from '@/config/site';
+import { ariaCurrentFor } from '@/lib/navigation';
+import { cn } from '@/lib/utils';
+
+const currentPath = Astro.url.pathname;
+const menuId = 'primary-menu';
+---
+
+<nav aria-label="Primary">
+  <button
+    type="button"
+    popovertarget={menuId}
+    class={cn('menu-toggle', buttonVariants({ variant: 'outline' }), 'hidden text-sm')}
+  >
+    <Menu aria-hidden="true" />
+    Menu
+  </button>
+  <div id={menuId} popover class="menu">
+    <ul role="list" class="flex flex-wrap gap-1 max-md:flex-col">
+      {PRIMARY_NAV.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            aria-current={ariaCurrentFor(item.href, currentPath)}
+            class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground aria-[current]:text-foreground aria-[current]:underline aria-[current]:decoration-primary aria-[current]:decoration-2 aria-[current]:underline-offset-[0.45em] max-md:flex max-md:text-base"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<style>
+  @supports selector(:popover-open) {
+    @media (width < 48rem) {
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      /* The open popover: a panel anchored below the sticky header. */
+      .menu {
+        position: fixed;
+        inset: var(--spacing-header) 0 auto 0;
+        inline-size: 100%;
+        max-inline-size: none;
+        margin: 0;
+        padding: 1rem var(--spacing-gutter) 1.5rem;
+        border: 0;
+        border-block-end: 1px solid var(--border);
+        background-color: var(--popover);
+        color: var(--popover-foreground);
+        box-shadow: var(--elevation);
+      }
+
+      .menu::backdrop {
+        background-color: rgb(0 0 0 / 0.35);
+      }
+    }
+
+    /* Wide viewports: the popover is never opened; show it inline. */
+    @media (width >= 48rem) {
+      .menu {
+        display: block;
+        position: static;
+        inset: auto;
+        inline-size: auto;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        overflow: visible;
+      }
+    }
+  }
+</style>

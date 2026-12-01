@@ -1,0 +1,26 @@
+---
+/**
+ * Centres content with responsive side gutters. `box-content` makes the max
+ * width apply to the content box, so gutters are added outside it.
+ */
+import type { HTMLTag } from 'astro/types';
+import { cn } from '@/lib/utils';
+
+export interface Props {
+  size?: 'narrow' | 'content' | 'wide' | undefined;
+  as?: HTMLTag | undefined;
+  class?: string | undefined;
+}
+
+const WIDTHS = {
+  narrow: 'max-w-narrow',
+  content: 'max-w-content',
+  wide: 'max-w-wide',
+} as const;
+
+const { size = 'content', as: Tag = 'div', class: className } = Astro.props;
+---
+
+<Tag class={cn('mx-auto box-content px-gutter', WIDTHS[size], className)}>
+  <slot />
+</Tag>

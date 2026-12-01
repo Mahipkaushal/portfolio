@@ -1,0 +1,19 @@
+---
+import { SITE_NAME } from '@/config/site';
+import PrimaryNav from './PrimaryNav.astro';
+
+const isHome = Astro.url.pathname === '/';
+---
+
+<header class="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
+  <div class="mx-auto box-content flex min-h-header max-w-wide flex-wrap items-center justify-between gap-x-6 gap-y-2 px-gutter">
+    <a
+      href="/"
+      aria-current={isHome ? 'page' : undefined}
+      class="inline-flex min-h-11 items-center font-heading text-lg font-semibold tracking-tight text-foreground transition-colors hover:text-primary-strong"
+    >
+      {SITE_NAME}
+    </a>
+    <PrimaryNav />
+  </div>
+</header>

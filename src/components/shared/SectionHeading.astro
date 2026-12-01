@@ -1,0 +1,31 @@
+---
+/**
+ * Section heading block: optional eyebrow, heading, and optional lede.
+ * `level` sets the semantic heading level; visual size follows the level.
+ */
+import Eyebrow from './Eyebrow.astro';
+
+export interface Props {
+  title: string;
+  level?: 2 | 3 | undefined;
+  eyebrow?: string | undefined;
+  lede?: string | undefined;
+  id?: string | undefined;
+}
+
+const { title, level = 2, eyebrow, lede, id } = Astro.props;
+
+const HEADINGS = {
+  2: { tag: 'h2', class: 'text-3xl font-semibold' },
+  3: { tag: 'h3', class: 'text-2xl font-semibold' },
+} as const;
+const { tag: Heading, class: headingClass } = HEADINGS[level];
+---
+
+<div class="mb-8 grid gap-3">
+  {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+  <Heading id={id} class={headingClass}>
+    {title}
+  </Heading>
+  {lede && <p class="max-w-measure-narrow text-lg text-muted-foreground">{lede}</p>}
+</div>

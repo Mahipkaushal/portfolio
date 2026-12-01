@@ -1,20 +1,15 @@
 ---
-// Temporary neutral placeholder so the build emits dist/index.html.
-// Replaced by the real homepage in Milestone 3. Contains no portfolio content.
+// Temporary neutral homepage. Replaced by the real homepage in Milestone 3.
+// Contains no portfolio content.
+import Container from '@/components/shared/Container.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>Under construction</title>
-  </head>
-  <body>
-    <main>
-      <h1>Under construction</h1>
-      <p>This site is being rebuilt.</p>
-    </main>
-  </body>
-</html>
+<BaseLayout theme="dark" noindex>
+  <Container>
+    <div class="grid gap-4 py-section">
+      <h1 class="text-4xl font-bold">Under construction</h1>
+      <p class="text-lg text-muted-foreground">This site is being rebuilt.</p>
+    </div>
+  </Container>
+</BaseLayout>

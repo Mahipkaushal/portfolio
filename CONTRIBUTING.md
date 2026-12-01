@@ -8,7 +8,7 @@
    - `docs/adr-search`
    - `chore/bump-astro`
 2. Keep each change small and reviewable: one story or task per pull request where practical.
-3. Run `npm run verify` locally before pushing.
+3. Run `npm run verify && npm run test:e2e` locally before pushing.
 4. Open a pull request into `main`. CI must pass before merging.
 5. `main` is the production branch. Once deployment is enabled, every merge to `main` deploys.
 
@@ -30,13 +30,48 @@ imperative mood ("add", not "added"). Keep the subject line under about 72 chara
 
 A change is not done just because it looks right in the dev server. Before review:
 
-- `npm run verify` passes. It runs the format check, lint, type-check, and build.
+- `npm run verify` passes: format check, lint, contrast check, type-check, build, and the
+  build-output check.
+- `npm run test:e2e` passes: browser tests and axe accessibility checks at 360, 768, 1280, and
+  1920 px. New routes are added to `tests/e2e/routes.ts`.
 - No `any`, unexplained type assertions, or suppressed lint or type errors. Use `unknown` at
   untrusted boundaries and narrow it.
 - New behaviour is usable by keyboard, has visible focus states, and works without JavaScript
   where the page's core content is concerned.
 - No new dependency unless it solves a demonstrated need. Note the reason in the pull request.
 - Significant technical decisions get an ADR in [`docs/adr/`](docs/adr/README.md).
+
+## Styling
+
+The stack is Tailwind CSS, shadcn/ui (Radix), Motion, and Lucide. See
+[ADR 0007](docs/adr/0007-utility-first-styling-stack.md).
+
+- **Tailwind utilities first.** Use utilities for layout, spacing, typography, colour, borders,
+  and responsive behaviour.
+- **Use theme utilities, not hard-coded values.** Use `bg-background`, `text-muted-foreground`,
+  `border-border`, `text-primary`, `py-section`, `px-gutter`, `max-w-content`, `max-w-measure`,
+  and the `text-*` scale. Avoid hex values and arbitrary values like `p-[13px]` unless there is
+  no token.
+- **Colour values** live only in [`src/styles/tokens.css`](src/styles/tokens.css). A new colour
+  pairing needs an entry in [`scripts/check-contrast.ts`](scripts/check-contrast.ts) so CI
+  checks it in both themes.
+- **Don't repeat long class strings.** Extract a component (Astro for structure, React for UI
+  primitives) or a `cva` variant. Merge classes with `cn()`.
+- **shadcn first.** Add components with `npx shadcn@latest add <name>`. Review the generated code:
+  it must pass strict TypeScript, keep the 44 px target size for primary controls, and use the
+  site-wide focus outline (no translucent `ring-ring/50`). Don't add a second component library.
+- **Links that look like buttons** use `buttonVariants()` on an `<a>` (see `ButtonLink.astro`).
+  `<Button asChild>` does not work across the Astro-to-React boundary.
+- **Hydration is opt-in.** React components render as static HTML. Add a `client:*` directive
+  only for real interactivity, preferring `client:visible` or `client:idle`.
+- **Motion** is for hydrated components only. Respect reduced motion: wrap with
+  `<MotionConfig reducedMotion="user">` and use `motion-safe:`/`motion-reduce:` for CSS motion.
+- **Icons** come from `lucide-react`, with `aria-hidden="true"` when decorative.
+- **Custom CSS** only with a specific reason (SVG/Atlas visuals, specialised animation, browser
+  feature workarounds), kept small and commented with the reason.
+- **Themes** are set per page through the layout's `theme` prop. Components must work in both.
+- Check new components in both themes on the dev-only catalogue at `/dev/components/`, and add
+  them to [`src/dev/ComponentCatalogue.astro`](src/dev/ComponentCatalogue.astro).
 
 ## Editor setup
 
