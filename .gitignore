@@ -1,0 +1,141 @@
+# ===========================================
+# Project-specific
+# ===========================================
+# Internal planning docs (kept local only); ADRs in docs/adr/ are committed
+docs/internal/
+
+# ===========================================
+# Dependencies
+# ===========================================
+node_modules/
+jspm_packages/
+.pnpm-store/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+web_modules/
+
+# ===========================================
+# Build output & framework caches (Astro / Vite)
+# ===========================================
+dist/
+build/
+out/
+.astro/
+.vite/
+.cache/
+.parcel-cache/
+.turbo/
+.vercel/
+.netlify/
+.output/
+*.tsbuildinfo
+
+# ===========================================
+# Testing & coverage (Vitest / Playwright / Lighthouse)
+# ===========================================
+coverage/
+.nyc_output/
+*.lcov
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+.lighthouseci/
+lhci_reports/
+
+# ===========================================
+# Environment variables & secrets
+# ===========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.ppk
+known_hosts
+secrets/
+credentials.json
+
+# ===========================================
+# Logs & debug files
+# ===========================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# ===========================================
+# Runtime / temp
+# ===========================================
+pids/
+*.pid
+*.seed
+*.pid.lock
+tmp/
+temp/
+*.tmp
+*.temp
+.eslintcache
+.stylelintcache
+.prettiercache
+.npm/
+.node_repl_history
+*.tgz
+
+# ===========================================
+# Editors & IDEs
+# ===========================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+.fleet/
+.history/
+
+# ===========================================
+# Claude Code (local, per-user settings)
+# ===========================================
+.claude/settings.local.json
+
+# ===========================================
+# OS-generated files
+# ===========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+# Linux
+.directory
+.Trash-*
+.nfs*

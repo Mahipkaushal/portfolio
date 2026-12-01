@@ -1,0 +1,47 @@
+# Architecture Decision Records
+
+Short records of significant technical decisions: the context, the decision, and its consequences.
+Add a new record rather than rewriting an accepted one; mark superseded records as such and link
+to their replacement.
+
+| ADR                                                       | Title                                         | Status   |
+| --------------------------------------------------------- | --------------------------------------------- | -------- |
+| [0001](0001-astro-static-output.md)                       | Astro with fully static output                | Accepted |
+| [0002](0002-local-content-provider-boundary.md)           | Local content behind a provider boundary      | Accepted |
+| [0003](0003-svg-typescript-atlas.md)                      | Engineering Atlas as SVG and TypeScript       | Accepted |
+| [0004](0004-ci-built-artifact-static-nginx-deployment.md) | CI-built artifact, static Nginx deployment    | Accepted |
+| [0005](0005-toolchain-versions.md)                        | Toolchain versions and deviations from latest | Accepted |
+
+## Template
+
+```md
+# NNNN. Title
+
+- Status: Proposed | Accepted | Superseded by NNNN
+- Date: YYYY-MM-DD
+
+## Context
+
+## Decision
+
+## Consequences
+```
+
+## Non-goals for the initial release
+
+These are deliberate exclusions. Revisit them only with a concrete requirement and an explicit
+decision recorded as a new ADR.
+
+- **No CMS.** Content is local, typed, and validated at build time (ADR 0002). A CMS decision gate
+  exists post-launch; "CMS-ready" is not a reason to deploy one.
+- **No application server in production.** Nginx serves static files. No Node.js process, no
+  Docker container (ADR 0001, ADR 0004).
+- **No database or API** for content that can be generated at build time.
+- **No client framework** (React, Svelte, etc.), component library, state-management library, or
+  animation library by default. Add one only when a specific component demonstrably needs it.
+- **No WebGL/3D or graph-visualisation library** for the atlas until SVG and TypeScript are shown
+  to be insufficient (ADR 0003).
+- **No invented project content.** Domains, work items, case studies, experience, metrics, and
+  attribution come only from the separately supplied, owner-approved content document.
+- **No analytics or tracking** without an explicit owner decision.
+- **No backend contact form** without explicit approval.
