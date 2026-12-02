@@ -1,0 +1,34 @@
+---
+/** The most recent roles from the experience data, linking to the full history. */
+import ButtonLink from '@/components/shared/ButtonLink.astro';
+import PeriodRange from '@/components/shared/PeriodRange.astro';
+import Section from '@/components/shared/Section.astro';
+import type { ExperienceEntry } from '@/lib/content';
+
+export interface Props {
+  /** Already sorted, most recent first. */
+  entries: readonly ExperienceEntry[];
+  limit?: number | undefined;
+}
+
+const { entries, limit = 3 } = Astro.props;
+---
+
+<Section id="career" eyebrow="Experience" title="Career">
+  <ol role="list" class="grid divide-y divide-border border-y border-border">
+    {entries.slice(0, limit).map((entry) => (
+      <li class="grid gap-1 py-5 md:grid-cols-[minmax(0,14rem)_1fr] md:gap-8">
+        <PeriodRange period={entry.period} class="font-mono text-sm text-muted-foreground" />
+        <div class="grid gap-1">
+          <h3 class="text-xl font-semibold">{entry.role}</h3>
+          <p class="text-muted-foreground">{entry.organisation}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="mt-10">
+    <ButtonLink href="/experience/" variant="outline">
+      Full experience
+    </ButtonLink>
+  </div>
+</Section>

@@ -1,0 +1,55 @@
+---
+/**
+ * Career history as a vertical timeline, most recent first. Shows only the
+ * fields present in the approved experience data; nothing is inferred.
+ */
+import PeriodRange from '@/components/shared/PeriodRange.astro';
+import TechList from '@/components/shared/TechList.astro';
+import type { ExperienceEntry } from '@/lib/content';
+import { ARRANGEMENT_LABELS } from '@/lib/format';
+
+export interface Props {
+  /** Already sorted, most recent first. */
+  entries: readonly ExperienceEntry[];
+}
+
+const { entries } = Astro.props;
+const placeOf = (entry: ExperienceEntry): string =>
+  [entry.location, entry.arrangement && ARRANGEMENT_LABELS[entry.arrangement]]
+    .filter(Boolean)
+    .join(' · ');
+---
+
+<ol role="list" class="grid gap-12 border-l border-border pl-8">
+  {entries.map((entry) => {
+    const place = placeOf(entry);
+    return (
+      <li class="relative">
+        {/* Timeline marker, centred on the rule. Decorative. */}
+        <span
+          aria-hidden="true"
+          class="absolute top-1.5 -left-8 size-3 -translate-x-1/2 rounded-full bg-primary ring-4 ring-background"
+        />
+        <article aria-labelledby={`role-${entry.slug}`} class="grid gap-3">
+          <header class="grid gap-1">
+            <PeriodRange period={entry.period} class="font-mono text-sm text-muted-foreground" />
+            <h2 id={`role-${entry.slug}`} class="text-2xl font-semibold">
+              {entry.role}
+            </h2>
+            <p class="text-lg">{entry.organisation}</p>
+            {place && <p class="text-sm text-muted-foreground">{place}</p>}
+          </header>
+          {entry.summary && <p class="max-w-measure">{entry.summary}</p>}
+          {entry.highlights.length > 0 && (
+            <ul class="grid max-w-measure list-disc gap-2 pl-5 marker:text-primary">
+              {entry.highlights.map((highlight) => (
+                <li>{highlight}</li>
+              ))}
+            </ul>
+          )}
+          <TechList technologies={entry.technologies} class="mt-1" />
+        </article>
+      </li>
+    );
+  })}
+</ol>

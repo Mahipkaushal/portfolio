@@ -69,8 +69,8 @@ export interface WorkItem extends EntryBase {
   caseStudySlug?: string | undefined;
 }
 
-/** What rendering a case study body yields: the MDX component and its headings. */
-export type RenderedCaseStudy = Awaited<ReturnType<typeof render>>;
+/** What rendering a Markdown/MDX body yields: the component and its headings. */
+export type RenderedBody = Awaited<ReturnType<typeof render>>;
 
 export interface CaseStudy extends EntryBase {
   title: string;
@@ -80,7 +80,7 @@ export interface CaseStudy extends EntryBase {
   /** Show a table of contents built from the body's headings. */
   toc: boolean;
   /** Render the long-form body. Called only by the case-study page. */
-  render: () => Promise<RenderedCaseStudy>;
+  render: () => Promise<RenderedBody>;
 }
 
 export interface ExperienceEntry extends EntryBase {
@@ -94,8 +94,22 @@ export interface ExperienceEntry extends EntryBase {
   technologies: readonly string[];
 }
 
+/**
+ * The owner's professional profile: the homepage positioning statement and
+ * summary, and the About page body. A single entry.
+ */
+export interface Profile extends EntryBase {
+  /** Role and positioning statement shown in the homepage hero. */
+  headline: string;
+  /** Concise professional summary. Also the homepage meta description. */
+  summary: string;
+  /** Render the About page body. */
+  render: () => Promise<RenderedBody>;
+}
+
 /** Every entry from a source, unfiltered (drafts included). */
 export interface ContentSnapshot {
+  profile: readonly Profile[];
   domains: readonly Domain[];
   work: readonly WorkItem[];
   caseStudies: readonly CaseStudy[];
@@ -112,6 +126,8 @@ export interface ContentSourceAdapter {
  * excluded in production) and sorted. Lookups return `null` when not found.
  */
 export interface PortfolioContentProvider {
+  /** The profile, or `null` until one is published. */
+  getProfile(): Promise<Profile | null>;
   getDomains(): Promise<readonly Domain[]>;
   getDomainBySlug(slug: string): Promise<Domain | null>;
   getWorkItems(): Promise<readonly WorkItem[]>;

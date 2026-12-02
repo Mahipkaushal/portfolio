@@ -1,9 +1,24 @@
 ---
-// Placeholder until this page is built (see the implementation plan). Not indexed.
-import ComingSoon from '@/components/placeholder/ComingSoon.astro';
-import BaseLayout from '@/layouts/BaseLayout.astro';
+/** Career history from the experience collection. Not indexed while empty. */
+import ExperienceTimeline from '@/components/experience/ExperienceTimeline.astro';
+import EmptyState from '@/components/shared/EmptyState.astro';
+import { SITE_NAME } from '@/config/site';
+import EditorialLayout from '@/layouts/EditorialLayout.astro';
+import { content } from '@/lib/content';
+
+const entries = await content.getExperience();
 ---
 
-<BaseLayout title="Experience" theme="light" noindex>
-  <ComingSoon title="Experience" />
-</BaseLayout>
+<EditorialLayout
+  title="Experience"
+  eyebrow="Career"
+  description={`Career history of ${SITE_NAME}.`}
+  noindex={entries.length === 0}
+  prose={false}
+>
+  {entries.length > 0 ? (
+    <ExperienceTimeline entries={entries} />
+  ) : (
+    <EmptyState>Career history will be published here.</EmptyState>
+  )}
+</EditorialLayout>

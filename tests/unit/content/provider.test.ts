@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ContentIntegrityError } from '@/lib/content/integrity';
 import { createContentProvider, type ContentProviderOptions } from '@/lib/content/provider';
 import type { ContentSnapshot } from '@/lib/content/types';
-import { caseStudy, domain, experience, snapshot, workItem } from './builders';
+import { caseStudy, domain, experience, profile, snapshot, workItem } from './builders';
 
 const PRODUCTION: ContentProviderOptions = {
   includeDrafts: false,
@@ -17,6 +17,23 @@ function providerFor(data: ContentSnapshot, options: Partial<ContentProviderOpti
 }
 
 const slugs = (entries: readonly { slug: string }[]): string[] => entries.map((e) => e.slug);
+
+describe('profile', () => {
+  it('returns null when there is no profile', async () => {
+    expect(await providerFor(snapshot()).provider.getProfile()).toBeNull();
+  });
+
+  it('returns the published profile', async () => {
+    const data = snapshot({ profile: [profile({ slug: 'profile', headline: 'Hello.' })] });
+    expect((await providerFor(data).provider.getProfile())?.headline).toBe('Hello.');
+  });
+
+  it('hides a draft profile in production and shows it in development', async () => {
+    const data = snapshot({ profile: [profile({ slug: 'profile', status: 'draft' })] });
+    expect(await providerFor(data).provider.getProfile()).toBeNull();
+    expect(await providerFor(data, { includeDrafts: true }).provider.getProfile()).not.toBeNull();
+  });
+});
 
 describe('domains', () => {
   const data = snapshot({

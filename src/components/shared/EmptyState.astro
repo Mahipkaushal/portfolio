@@ -1,0 +1,24 @@
+---
+/**
+ * Shown where a page's content has not been published yet. Pages that render
+ * it as their main content must also pass `noindex` to their layout; the
+ * browser tests check this through the `data-empty-state` attribute.
+ */
+import { cn } from '@/lib/utils';
+
+export interface Props {
+  class?: string | undefined;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div
+  data-empty-state
+  class={cn(
+    'rounded-xl border border-dashed border-border px-6 py-8 text-muted-foreground',
+    className,
+  )}
+>
+  <slot />
+</div>

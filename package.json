@@ -21,10 +21,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "verify:dist": "node scripts/verify-build-output.ts",
+    "verify:fixtures": "npm run build:fixtures && node scripts/verify-build-output.ts dist-fixtures --allow-fixtures",
     "test:e2e": "playwright test",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
-    "verify": "npm run format:check && npm run lint && npm run check:contrast && npm run test:unit && npm run build && npm run verify:dist"
+    "verify": "npm run format:check && npm run lint && npm run check:contrast && npm run test:unit && npm run build && npm run verify:dist && npm run verify:fixtures"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

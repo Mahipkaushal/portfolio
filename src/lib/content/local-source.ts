@@ -10,8 +10,21 @@ import type {
   ContentSourceAdapter,
   Domain,
   ExperienceEntry,
+  Profile,
   WorkItem,
 } from './types';
+
+function toProfile(entry: CollectionEntry<'profile'>): Profile {
+  const { id, data } = entry;
+  return {
+    slug: id,
+    status: data.status,
+    fixture: data.fixture,
+    headline: data.headline,
+    summary: data.summary,
+    render: () => render(entry),
+  };
+}
 
 function toDomain({ id, data }: CollectionEntry<'domains'>): Domain {
   return {
@@ -80,13 +93,15 @@ function toExperienceEntry({ id, data }: CollectionEntry<'experience'>): Experie
 
 export const localContentAdapter: ContentSourceAdapter = {
   async load(): Promise<ContentSnapshot> {
-    const [domains, work, caseStudies, experience] = await Promise.all([
+    const [profile, domains, work, caseStudies, experience] = await Promise.all([
+      getCollection('profile'),
       getCollection('domains'),
       getCollection('work'),
       getCollection('caseStudies'),
       getCollection('experience'),
     ]);
     return {
+      profile: profile.map(toProfile),
       domains: domains.map(toDomain),
       work: work.map(toWorkItem),
       caseStudies: caseStudies.map(toCaseStudy),

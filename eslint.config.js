@@ -63,9 +63,9 @@ export default defineConfig(
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
-      // Allow role="list" on <ul>: Safari/VoiceOver drops list semantics when
-      // `list-style: none` is applied, and the explicit role restores them.
-      'astro/jsx-a11y/no-redundant-roles': ['error', { ul: ['list'] }],
+      // Allow role="list" on <ul> and <ol>: Safari/VoiceOver drops list semantics
+      // when `list-style: none` is applied, and the explicit role restores them.
+      'astro/jsx-a11y/no-redundant-roles': ['error', { ul: ['list'], ol: ['list'] }],
     },
   },
 );

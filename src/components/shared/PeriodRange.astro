@@ -1,0 +1,24 @@
+---
+/**
+ * A date range such as "Jan 2020 – Present", with machine-readable <time>
+ * elements. The dash is hidden from screen readers and read as "to".
+ */
+import type { Period } from '@/lib/content';
+import { periodBounds } from '@/lib/format';
+
+export interface Props {
+  period: Period;
+  class?: string | undefined;
+}
+
+const { period, class: className } = Astro.props;
+const { start, end } = periodBounds(period);
+---
+
+<span class={className}>
+  <time datetime={start.datetime}>{start.label}</time>
+  <!-- Explicit spaces: whitespace-only text between elements is not kept. -->
+  <span aria-hidden="true">{' – '}</span>
+  <span class="sr-only">{' to '}</span>
+  {end.datetime === undefined ? end.label : <time datetime={end.datetime}>{end.label}</time>}
+</span>

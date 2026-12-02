@@ -1,15 +1,49 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type Project } from '@playwright/test';
 
-const PORT = 4321;
 const isCI = Boolean(process.env.CI);
 
 /**
- * End-to-end tests run against the production build (`dist/`), served by
- * `astro preview`. Run `npm run build` first; CI does this in the verify job.
+ * End-to-end tests run against production builds served by `astro preview`:
  *
- * One project per representative viewport width from the plan:
- * narrow mobile, tablet, laptop, and wide desktop.
+ * - `dist/` (real content) on port 4321: what would be deployed.
+ * - `dist-fixtures/` (sample content) on port 4322: exercises content-driven
+ *   sections that real content does not fill yet. Never deployed.
+ *
+ * Build both first: `npm run build && npm run build:fixtures` (`npm run verify`
+ * does both). Each build is tested at the four viewport widths from the plan.
+ * Tests read `project.metadata.content` (see tests/e2e/content-source.ts).
  */
+const SERVERS = {
+  content: { port: 4321, outDir: 'dist' },
+  fixtures: { port: 4322, outDir: 'dist-fixtures' },
+} as const;
+
+const VIEWPORTS: Project[] = [
+  {
+    name: 'mobile-360',
+    use: {
+      ...devices['Desktop Chrome'],
+      viewport: { width: 360, height: 740 },
+      isMobile: true,
+      hasTouch: true,
+    },
+  },
+  {
+    name: 'tablet-768',
+    use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 }, hasTouch: true },
+  },
+  {
+    name: 'laptop-1280',
+    use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+  },
+  {
+    name: 'desktop-1920',
+    use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
+  },
+];
+
+const baseURL = (port: number): string => `http://localhost:${String(port)}`;
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -17,37 +51,27 @@ export default defineConfig({
   retries: isCI ? 1 : 0,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
-    baseURL: `http://localhost:${String(PORT)}`,
     // Record traces only when a failed test is retried (CI), to keep local runs light.
     trace: 'on-first-retry',
   },
   projects: [
-    {
-      name: 'mobile-360',
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 360, height: 740 },
-        isMobile: true,
-        hasTouch: true,
-      },
-    },
-    {
-      name: 'tablet-768',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 }, hasTouch: true },
-    },
-    {
-      name: 'laptop-1280',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
-    },
-    {
-      name: 'desktop-1920',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
-    },
+    ...VIEWPORTS.map((project) => ({
+      ...project,
+      metadata: { content: 'content' },
+      use: { ...project.use, baseURL: baseURL(SERVERS.content.port) },
+    })),
+    ...VIEWPORTS.map((project) => ({
+      ...project,
+      name: `fixtures-${project.name ?? ''}`,
+      metadata: { content: 'fixtures' },
+      use: { ...project.use, baseURL: baseURL(SERVERS.fixtures.port) },
+    })),
   ],
-  webServer: {
-    command: `npx astro preview --port ${String(PORT)}`,
-    url: `http://localhost:${String(PORT)}/`,
+  // `--ignore-lock` lets both preview servers run at once.
+  webServer: Object.values(SERVERS).map(({ port, outDir }) => ({
+    command: `npx astro preview --port ${String(port)} --outDir ${outDir} --ignore-lock`,
+    url: `${baseURL(port)}/`,
     reuseExistingServer: !isCI,
     timeout: 60_000,
-  },
+  })),
 });
