@@ -11,6 +11,7 @@ import SiteFooter from '@/components/navigation/SiteFooter.astro';
 import SiteHeader from '@/components/navigation/SiteHeader.astro';
 import SkipLink from '@/components/navigation/SkipLink.astro';
 import { DEFAULT_DESCRIPTION, SITE_NAME, THEME_COLOR, type Theme } from '@/config/site';
+import { contentSource } from '@/lib/content';
 import '@/styles/global.css';
 
 export interface Props {
@@ -37,6 +38,15 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href :
     <meta name="description" content={description} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {noindex && <meta name="robots" content="noindex" />}
+    {
+      /* Marks fixture builds; scripts/verify-build-output.ts rejects them for production. */
+      contentSource === 'fixtures' && (
+        <>
+          <meta name="content-source" content="fixtures" />
+          <meta name="robots" content="noindex, nofollow" />
+        </>
+      )
+    }
     <meta name="theme-color" content={THEME_COLOR[theme]} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <Font cssVariable="--font-space-grotesk" preload />

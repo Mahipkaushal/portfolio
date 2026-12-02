@@ -48,11 +48,21 @@ jobs:
       - name: Check colour contrast
         run: npm run check:contrast
 
+      - name: Unit tests
+        run: npm run test:unit
+
       - name: Type-check and build
         run: npm run build
 
-      - name: Verify build output (fonts, internal links, assets)
+      - name: Verify build output (fonts, links, assets, no fixtures)
         run: npm run verify:dist
+
+      # Keeps the sample content valid as schemas evolve. Built to dist-fixtures/,
+      # which is never uploaded or deployed.
+      - name: Build and verify fixture content
+        run: |
+          npm run build:fixtures
+          node scripts/verify-build-output.ts dist-fixtures --allow-fixtures
 
       - name: Upload build output
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

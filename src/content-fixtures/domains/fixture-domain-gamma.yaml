@@ -1,0 +1,6 @@
+# FIXTURE: a draft. Visible in the dev server, excluded from builds.
+title: Fixture Domain Gamma (draft)
+summary: Draft placeholder domain for testing draft handling. Not real content.
+order: 3
+status: draft
+fixture: true

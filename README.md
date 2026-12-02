@@ -36,20 +36,23 @@ exists only in the dev server and is never part of a production build.
 
 ## Scripts
 
-| Command                  | What it does                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| `npm run dev`            | Start the local dev server with hot reload.                                    |
-| `npm run build`          | Type-check (`astro check`), then build the static site into `dist/`.           |
-| `npm run preview`        | Serve the built `dist/` locally to test the production output.                 |
-| `npm run check`          | Type-check `.astro` and TypeScript files only.                                 |
-| `npm run check:contrast` | Check the colour tokens against WCAG 2.2 AA contrast ratios.                   |
-| `npm run lint`           | Run ESLint (TypeScript, Astro, and accessibility rules).                       |
-| `npm run lint:fix`       | Run ESLint and apply automatic fixes.                                          |
-| `npm run format`         | Format all files with Prettier.                                                |
-| `npm run format:check`   | Check formatting without writing changes.                                      |
-| `npm run verify:dist`    | Check `dist/`: fonts emitted, every internal link and asset resolves.          |
-| `npm run test:e2e`       | Browser tests (Playwright + axe) against the built `dist/` at four widths.     |
-| `npm run verify`         | Every static quality gate: format, lint, contrast, type-check, build, `dist/`. |
+| Command                  | What it does                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| `npm run dev`            | Start the local dev server with hot reload.                                   |
+| `npm run dev:fixtures`   | Dev server using sample content from `src/content-fixtures/`.                 |
+| `npm run build`          | Type-check (`astro check`), then build the static site into `dist/`.          |
+| `npm run build:fixtures` | Build with sample content into `dist-fixtures/` (tests only; never deployed). |
+| `npm run preview`        | Serve the built `dist/` locally to test the production output.                |
+| `npm run check`          | Type-check `.astro` and TypeScript files only.                                |
+| `npm run check:contrast` | Check the colour tokens against WCAG 2.2 AA contrast ratios.                  |
+| `npm run lint`           | Run ESLint (TypeScript, Astro, and accessibility rules).                      |
+| `npm run lint:fix`       | Run ESLint and apply automatic fixes.                                         |
+| `npm run format`         | Format all files with Prettier.                                               |
+| `npm run format:check`   | Check formatting without writing changes.                                     |
+| `npm run verify:dist`    | Check `dist/`: fonts, internal links and assets resolve, no fixture content.  |
+| `npm run test:unit`      | Unit tests (Vitest): content provider, integrity rules, helpers.              |
+| `npm run test:e2e`       | Browser tests (Playwright + axe) against the built `dist/` at four widths.    |
+| `npm run verify`         | All static gates: format, lint, contrast, unit tests, build, `dist/` check.   |
 
 Before opening a pull request, run:
 
@@ -70,17 +73,24 @@ scripts/                Build-time checks (contrast, build output) and the Windo
 src/components/ui/      shadcn/ui components (generated, then owned and edited here)
 src/components/         Our components, grouped by feature (navigation/, shared/, ...)
 src/config/site.ts      Site name, primary navigation, approved contact links
+src/content/            Real portfolio content (YAML, Markdown/MDX); see docs/content-guide.md
+src/content-fixtures/   Sample content for development and tests only; never deployed
+src/content.config.ts   Content collection schemas
 src/dev/                Dev-only pages (component catalogue); never built
 src/layouts/            Page layouts (BaseLayout, EditorialLayout)
-src/lib/                TypeScript helpers (`cn` in utils.ts, navigation helpers)
+src/lib/content/        Content provider, types, field schemas, integrity rules
+src/lib/                Other helpers (`cn` in utils.ts, navigation)
+src/middleware.ts       Build-time content integrity gate
 src/pages/              Routes (file-based routing)
 src/styles/tokens.css   Theme colour tokens: the single source of truth for colour
 src/styles/global.css   Tailwind entry point: theme mapping and minimal base styles
+tests/unit/             Vitest unit tests
 tests/e2e/              Playwright browser tests
-astro.config.mjs        Astro configuration: origin, React, Tailwind, fonts, dev catalogue
+astro.config.mjs        Astro configuration: origin, integrations, fonts, dev catalogue
 components.json         shadcn/ui configuration
 eslint.config.js        ESLint flat config
 playwright.config.ts    Browser test configuration and viewport projects
+vitest.config.ts        Unit test configuration
 ```
 
 The directory structure grows as features are added; folders are created when they are needed.

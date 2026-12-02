@@ -1,0 +1,13 @@
+# FIXTURE: sample data, not real content.
+title: Fixture Domain Alpha
+summary: Placeholder domain used to develop layouts. Not real content.
+description: >-
+  A longer placeholder description for testing domain pages, line lengths,
+  and wrapping. It describes nothing real.
+order: 1
+related: [fixture-domain-beta]
+capabilities:
+  - Fixture capability one
+  - Fixture capability two
+status: published
+fixture: true

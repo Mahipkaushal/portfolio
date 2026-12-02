@@ -81,14 +81,25 @@ Prettier and the ESLint integration in your editor. Line endings are LF everywhe
 
 ## Content
 
-Content editing conventions (frontmatter, MDX components, images, drafts, and the publication
-checklist) will be documented here when the content model is built.
+Content is edited in `src/content/` without touching UI code. The
+[content guide](docs/content-guide.md) covers:
 
-Ground rules that already apply:
+- fields for each collection
+- slug and date conventions
+- MDX rules
+- images and alt text
+- the draft workflow
+- the publication checklist
+- fixtures
+
+Ground rules:
 
 - **Never invent content.** No made-up projects, employers, dates, metrics, client names, or
   outcomes. Real content comes only from the owner-approved content document.
-- **Fixtures must be obviously fake** and must never reach production output.
+- **Fixtures must be obviously fake** and live only in `src/content-fixtures/` with
+  `fixture: true`. The build-output check rejects fixture builds.
+- **Publishing is explicit.** Entries default to `draft`; set `status: published` only after the
+  publication checklist in the content guide.
 - **No confidential material.** No client names, screenshots, architecture details, or private
   links without explicit permission.
 

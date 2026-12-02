@@ -1,0 +1,7 @@
+# FIXTURE: a draft. Visible in the dev server, excluded from builds.
+title: Fixture Work Item Three (draft)
+summary: Draft placeholder work item for testing draft handling. Not real content.
+domains: [fixture-domain-alpha]
+ownership: sole
+status: draft
+fixture: true

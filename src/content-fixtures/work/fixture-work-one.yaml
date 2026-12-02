@@ -1,0 +1,20 @@
+# FIXTURE: sample data, not real content.
+title: Fixture Work Item One
+summary: Placeholder work item with a case study, used to develop layouts. Not real content.
+domains: [fixture-domain-alpha, fixture-domain-beta]
+ownership: lead
+role: Placeholder role description.
+organisation: Example Organisation (fixture)
+period:
+  start: 2020-01
+  end: 2021-06
+technologies: [Fixture Tech A, Fixture Tech B]
+featured: true
+featuredOrder: 1
+links:
+  - label: Example link
+    url: https://example.com/
+    kind: other
+    approved: true
+status: published
+fixture: true
