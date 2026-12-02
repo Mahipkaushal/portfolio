@@ -135,7 +135,7 @@ describe('experience', () => {
 describe('integrity and caching', () => {
   it('rejects every method with ContentIntegrityError listing the issues', async () => {
     const { provider } = providerFor(
-      snapshot({ work: [workItem({ slug: 'w', domainSlugs: ['missing-domain'] })] }),
+      snapshot({ work: [workItem({ slug: 'w', primaryDomainSlug: 'missing-domain' })] }),
     );
     await expect(provider.ready()).rejects.toBeInstanceOf(ContentIntegrityError);
     await expect(provider.getWorkItems()).rejects.toThrow(/missing-domain/);

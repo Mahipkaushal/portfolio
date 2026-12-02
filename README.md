@@ -14,9 +14,8 @@ components render to static HTML unless a page needs them to be interactive. See
 
 > **Status:** in development. The homepage, About, Experience, and Contact pages are built and
 > render from content data; Work, Atlas, and Lab are placeholders. Portfolio content is added
-> later from a separately supplied, owner-approved content document. Until then, pages show only
-> approved site details (name and contact links). Run `npm run dev:fixtures` to see the pages
-> with sample data.
+> from the owner's evidence document: drafts are reviewed privately (`npm run dev:drafts`) and
+> committed only once approved. Run `npm run dev:fixtures` to see the pages with sample data.
 
 ## Prerequisites
 
@@ -43,6 +42,7 @@ exists only in the dev server and is never part of a production build.
 | ------------------------- | ------------------------------------------------------------------------------ |
 | `npm run dev`             | Start the local dev server with hot reload.                                    |
 | `npm run dev:fixtures`    | Dev server using sample content from `src/content-fixtures/`.                  |
+| `npm run dev:drafts`      | Dev server with private, unapproved drafts from `src/content-drafts/` added.   |
 | `npm run build`           | Type-check (`astro check`), then build the static site into `dist/`.           |
 | `npm run build:fixtures`  | Build with sample content into `dist-fixtures/` (tests only; never deployed).  |
 | `npm run preview`         | Serve the built `dist/` locally to test the production output.                 |
@@ -78,6 +78,7 @@ src/components/ui/      shadcn/ui components (generated, then owned and edited h
 src/components/         Our components, grouped by feature (home/, experience/, shared/, ...)
 src/config/site.ts      Site name, primary navigation, approved contact links
 src/content/            Real portfolio content (YAML, Markdown/MDX); see docs/content-guide.md
+src/content-drafts/     Private, unapproved drafts (git-ignored); previewed with dev:drafts
 src/content-fixtures/   Sample content for development and tests only; never deployed
 src/content.config.ts   Content collection schemas
 src/dev/                Dev-only pages (component catalogue); never built

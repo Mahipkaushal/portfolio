@@ -67,7 +67,7 @@ export function validateContent(
       if (seen.has(key)) report(collection, entry.slug, 'duplicate slug.');
       seen.add(key);
 
-      if (contentSource === 'content' && entry.fixture) {
+      if (contentSource !== 'fixtures' && entry.fixture) {
         report(collection, entry.slug, 'fixture entries must live in src/content-fixtures/.');
       }
       if (contentSource === 'fixtures' && !entry.fixture) {
@@ -120,8 +120,22 @@ export function validateContent(
   }
 
   for (const item of snapshot.work) {
-    for (const domainSlug of item.domainSlugs) {
-      checkReference({ collection: 'work', entry: item }, 'domains', domainSlug);
+    const from = { collection: 'work' as const, entry: item };
+    checkReference(from, 'domains', item.primaryDomainSlug);
+    const secondary = new Set<string>();
+    for (const domainSlug of item.secondaryDomainSlugs) {
+      if (domainSlug === item.primaryDomainSlug) {
+        report(
+          'work',
+          item.slug,
+          `"${domainSlug}" is the primary domain; remove it from secondaryDomains.`,
+        );
+      } else if (secondary.has(domainSlug)) {
+        report('work', item.slug, `secondary domain "${domainSlug}" is listed twice.`);
+      } else {
+        checkReference(from, 'domains', domainSlug);
+      }
+      secondary.add(domainSlug);
     }
   }
 

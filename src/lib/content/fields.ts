@@ -50,13 +50,50 @@ export const externalLink = z.strictObject({
 });
 
 /**
- * How much of a piece of work the portfolio owner is responsible for.
- * Required, so attribution is always stated explicitly.
- * - `sole`: built individually.
- * - `lead`: led the work or a significant part of it within a team.
- * - `contributor`: contributed as a team member.
+ * What the portfolio owner was responsible for on a piece of work. A work item
+ * lists one or more, so attribution is always explicit. None of these means
+ * "built alone": sole repository authorship is still `primary-developer`.
+ *
+ * - `primary-developer`: owned most of the relevant implementation.
+ * - `backend-owner` / `frontend-owner`: owned a defined backend or frontend
+ *   area, not necessarily the whole product.
+ * - `co-lead`: shared technical ownership with another engineer.
+ * - `technical-lead`: technical direction and coordination.
+ * - `delivery-owner`: requirements, planning, coordination, testing, and
+ *   release. Does not imply writing all of the code.
+ * - `contributor`: implemented a defined part of the product.
+ * - `integrator`: packaged, integrated, deployed, or released the product
+ *   without owning its core logic.
+ * - `ai-assisted`: wrote the specifications, directed AI coding agents, and
+ *   reviewed and validated their output. Not the same as writing all the code.
  */
-export const ownership = z.enum(['sole', 'lead', 'contributor']);
+export const ownershipRole = z.enum([
+  'primary-developer',
+  'backend-owner',
+  'frontend-owner',
+  'co-lead',
+  'technical-lead',
+  'delivery-owner',
+  'contributor',
+  'integrator',
+  'ai-assisted',
+]);
+
+export const ownership = z
+  .array(ownershipRole)
+  .min(1)
+  .refine((roles) => new Set(roles).size === roles.length, {
+    error: 'List each ownership role once.',
+  });
+
+/**
+ * How the work was carried out. Omit it when it is not confirmed: never infer
+ * an employer or client relationship from a brand or repository name.
+ * - `employment`: as an employee, for the employer or one of its clients.
+ * - `contract`: a direct freelance or contract engagement.
+ * - `personal`: a personal or side project.
+ */
+export const engagement = z.enum(['employment', 'contract', 'personal']);
 
 export const workArrangement = z.enum(['on-site', 'hybrid', 'remote']);
 

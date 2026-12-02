@@ -55,12 +55,44 @@ export function formatPeriod(period: Period): string {
   return `${start.label} – ${end.label}`;
 }
 
-/** Wording mirrors the definitions of `ownership` in src/lib/content/fields.ts. */
+/**
+ * Wording mirrors the definitions of `ownershipRole` in
+ * src/lib/content/fields.ts. Lowercase, because labels are combined into one
+ * phrase (see `formatOwnership`); proper nouns keep their capitals.
+ */
 export const OWNERSHIP_LABELS: Readonly<Record<Ownership, string>> = {
-  sole: 'Built individually',
-  lead: 'Led within a team',
-  contributor: 'Team contributor',
+  'primary-developer': 'primary developer',
+  'backend-owner': 'backend owner',
+  'frontend-owner': 'frontend owner',
+  'co-lead': 'co-lead',
+  'technical-lead': 'technical lead',
+  'delivery-owner': 'delivery owner',
+  contributor: 'contributor',
+  integrator: 'integrator',
+  'ai-assisted': 'AI-assisted developer',
 };
+
+const listFormat = new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' });
+
+/** `['backend-owner', 'integrator']` → `Backend owner and integrator`. */
+export function formatOwnership(roles: readonly Ownership[]): string {
+  const phrase = listFormat.format(roles.map((role) => OWNERSHIP_LABELS[role]));
+  return phrase.charAt(0).toUpperCase() + phrase.slice(1);
+}
+
+/**
+ * Who did what, for whom: `Backend owner at Synthweb, for Acme`. Organisation
+ * and client are added only when set.
+ */
+export function formatAttribution(item: {
+  ownership: readonly Ownership[];
+  organisation?: string | undefined;
+  client?: string | undefined;
+}): string {
+  const at = item.organisation === undefined ? '' : ` at ${item.organisation}`;
+  const forClient = item.client === undefined ? '' : `, for ${item.client}`;
+  return `${formatOwnership(item.ownership)}${at}${forClient}`;
+}
 
 export const ARRANGEMENT_LABELS: Readonly<Record<WorkArrangement, string>> = {
   'on-site': 'On-site',

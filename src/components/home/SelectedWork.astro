@@ -1,21 +1,26 @@
 ---
 /**
- * Featured work items, in `featuredOrder`. Every detail comes from content
- * data. Cards link to their work pages once those exist (Milestone 5).
+ * Featured work items, in `featuredOrder`. Each card shows the primary domain,
+ * attribution (ownership, organisation, client), what the product is, and one
+ * specific contribution. Every detail comes from content data. Cards link to
+ * their work pages once those exist (Milestone 5).
  */
 import ButtonLink from '@/components/shared/ButtonLink.astro';
 import { ContentCard } from '@/components/shared/ContentCard';
 import PeriodRange from '@/components/shared/PeriodRange.astro';
 import Section from '@/components/shared/Section.astro';
 import TechList from '@/components/shared/TechList.astro';
-import type { WorkItem } from '@/lib/content';
-import { OWNERSHIP_LABELS } from '@/lib/format';
+import type { Domain, WorkItem } from '@/lib/content';
+import { formatAttribution } from '@/lib/format';
 
 export interface Props {
   items: readonly WorkItem[];
+  /** Visible domains, to name each item's primary domain. */
+  domains: readonly Domain[];
 }
 
-const { items } = Astro.props;
+const { items, domains } = Astro.props;
+const domainTitle = new Map(domains.map((d) => [d.slug, d.title]));
 ---
 
 <Section id="work" eyebrow="Work" title="Selected work">
@@ -24,7 +29,7 @@ const { items } = Astro.props;
       <li class="grid">
         <ContentCard title={item.title}>
           <span slot="meta">
-            {OWNERSHIP_LABELS[item.ownership]}
+            {domainTitle.get(item.primaryDomainSlug)}
             {item.period && (
               <>
                 <span aria-hidden="true"> · </span>
@@ -32,8 +37,9 @@ const { items } = Astro.props;
               </>
             )}
           </span>
-          {item.organisation && <p class="mb-2 text-foreground">{item.organisation}</p>}
+          <p class="mb-2 text-foreground">{formatAttribution(item)}</p>
           <p>{item.summary}</p>
+          {item.contribution && <p class="mt-3">{item.contribution}</p>}
           {item.technologies.length > 0 && (
             <TechList slot="footer" technologies={item.technologies} />
           )}

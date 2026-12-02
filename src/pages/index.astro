@@ -25,7 +25,7 @@ const hasCapabilities = domains.some((domain) => domain.capabilities.length > 0)
 <BaseLayout theme="dark" description={profile?.summary} noindex={profile === null}>
   <HomeHero profile={profile} />
   {domains.length > 0 && <AtlasPreview domains={domains} />}
-  {featuredWork.length > 0 && <SelectedWork items={featuredWork} />}
+  {featuredWork.length > 0 && <SelectedWork items={featuredWork} domains={domains} />}
   {hasCapabilities && <CapabilityGroups domains={domains} />}
   {experience.length > 0 && <CareerOverview entries={experience} />}
   <ContactCta />
