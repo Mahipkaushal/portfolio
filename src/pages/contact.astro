@@ -6,7 +6,8 @@
 import { ArrowUpRight, Mail } from 'lucide-react';
 import Container from '@/components/shared/Container.astro';
 import Eyebrow from '@/components/shared/Eyebrow.astro';
-import { CONTACT_LINKS, SITE_NAME } from '@/config/site';
+import ButtonLink from '@/components/shared/ButtonLink.astro';
+import { CONTACT_LINKS, RESUME, SITE_NAME } from '@/config/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { displayUrl } from '@/lib/format';
 ---
@@ -21,7 +22,8 @@ import { displayUrl } from '@/lib/format';
       <Eyebrow>Contact</Eyebrow>
       <h1 class="text-4xl font-bold">Get in touch</h1>
       <p class="max-w-measure-narrow text-xl text-muted-foreground">
-        Email is the most direct route. Professional profiles are listed too.
+        Email is the best way to reach me for professional enquiries. You can also connect with me
+        through my professional profiles.
       </p>
     </header>
 
@@ -49,5 +51,13 @@ import { displayUrl } from '@/lib/format';
         );
       })}
     </ul>
+
+    {RESUME && (
+      <div class="mt-8">
+        <ButtonLink href={RESUME.href} variant="outline">
+          {RESUME.label}
+        </ButtonLink>
+      </div>
+    )}
   </Container>
 </BaseLayout>

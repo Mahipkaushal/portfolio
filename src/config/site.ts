@@ -41,6 +41,19 @@ export const CONTACT_LINKS: readonly ContactLink[] = [
   { label: 'GitHub', href: 'https://github.com/Mahipkaushal', kind: 'profile' },
 ];
 
+export interface ResumeLink {
+  /** The resume page, e.g. `/resume/`. That page offers the PDF download. */
+  readonly href: SitePath;
+  readonly label: string;
+}
+
+/**
+ * The approved resume, or `null` until the owner designates one. Setting it
+ * adds a resume action to the homepage hero and the contact page. See
+ * "Adding the resume" in docs/content-guide.md.
+ */
+export const RESUME: ResumeLink | null = null;
+
 /** Browser UI colour per theme. Keep in sync with --color-bg in src/styles/tokens.css. */
 export const THEME_COLOR = {
   dark: '#0f1113',

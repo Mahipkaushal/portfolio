@@ -61,6 +61,14 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      watch: {
+        // Build and test output. Watching it is pointless, and on Windows the
+        // watcher's open handles block deleting these folders, so a build run
+        // while the dev server is up fails with EPERM.
+        ignored: ['**/dist/**', '**/dist-fixtures/**', '**/playwright-report/**'],
+      },
+    },
   },
 
   fonts: [

@@ -133,6 +133,18 @@ Body conventions:
 - Only add screenshots, diagrams, or logos you have permission to publish. Blur or remove any
   confidential data.
 
+## Adding the resume
+
+There is no resume page until the owner designates an approved resume. To add one:
+
+1. Put the approved PDF in `public/resume/`, with a stable file name. Check the PDF's document
+   properties for personal details you don't want to publish.
+2. Create `src/pages/resume.astro`: a short page with a download link (`<a href="/resume/…pdf"
+download>`), using `EditorialLayout`.
+3. Set `RESUME` in `src/config/site.ts`, for example `{ href: '/resume/', label: 'Resume' }`. The
+   homepage hero and the contact page then show a resume action.
+4. Add `/resume/` to `tests/e2e/routes.ts`.
+
 ## Drafts and publishing
 
 1. New entries default to `status: draft`. Drafts appear in the dev server (`npm run dev`) and are

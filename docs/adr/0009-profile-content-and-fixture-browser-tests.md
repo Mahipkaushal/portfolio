@@ -36,8 +36,8 @@ Milestone 3 builds the homepage, About, Experience, and Contact pages. Three pro
 **Fixture browser tests**
 
 - Playwright runs every spec against two builds, each at the four viewport widths:
-  - `dist/`, served on port 4321
-  - `dist-fixtures/`, served on port 4322, in projects prefixed `fixtures-`
+  - `dist/`, served on port 4401
+  - `dist-fixtures/`, served on port 4402, in projects prefixed `fixtures-`
 - Tests read the build type from `project.metadata.content`. `tests/e2e/content.spec.ts` checks
   section order, featured ordering, draft exclusion, and date formatting against the fixture
   build.
