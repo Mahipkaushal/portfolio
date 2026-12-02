@@ -1,8 +1,8 @@
 # FIXTURE: sample data, not real content. Ongoing (no end date), no case study.
 title: Fixture Work Item Two
 summary: Placeholder ongoing work item without a case study. Not real content.
-domains: [fixture-domain-beta]
-ownership: contributor
+primaryDomain: fixture-domain-beta
+ownership: [contributor]
 period:
   start: 2022-03
 technologies: [Fixture Tech A]

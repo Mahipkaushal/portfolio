@@ -32,6 +32,8 @@ test.describe('with fixture content', () => {
     expect(await headingTexts(page, '#atlas h3')).toEqual([
       'Fixture Domain Alpha',
       'Fixture Domain Beta',
+      'Fixture Domain Delta',
+      'Fixture Domain Epsilon',
     ]);
     await expect(atlas.getByRole('link', { name: 'Open the full atlas' })).toHaveAttribute(
       'href',
@@ -43,7 +45,15 @@ test.describe('with fixture content', () => {
       'Fixture Work Item One',
       'Fixture Work Item Two',
     ]);
-    await expect(page.locator('#work')).toContainText('Led within a team');
+    // Cards state the primary domain, attribution, and one contribution.
+    const firstCard = page.locator('#work li').first();
+    await expect(firstCard).toContainText('Fixture Domain Alpha');
+    await expect(firstCard).toContainText(
+      'Backend owner and integrator at Example Organisation (fixture), for Example Client (fixture)',
+    );
+    await expect(firstCard).toContainText(
+      'Placeholder sentence describing one specific contribution.',
+    );
     await expect(page.locator('main')).not.toContainText('draft');
 
     expect(await headingTexts(page, '#career h3')).toEqual([

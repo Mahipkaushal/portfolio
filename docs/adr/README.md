@@ -4,17 +4,19 @@ Short records of significant technical decisions: the context, the decision, and
 Add a new record rather than rewriting an accepted one; mark superseded records as such and link
 to their replacement.
 
-| ADR                                                       | Title                                                             | Status                    |
-| --------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------- |
-| [0001](0001-astro-static-output.md)                       | Astro with fully static output                                    | Accepted                  |
-| [0002](0002-local-content-provider-boundary.md)           | Local content behind a provider boundary                          | Accepted                  |
-| [0003](0003-svg-typescript-atlas.md)                      | Engineering Atlas as SVG and TypeScript                           | Accepted                  |
-| [0004](0004-ci-built-artifact-static-nginx-deployment.md) | CI-built artifact, static Nginx deployment                        | Accepted                  |
-| [0005](0005-toolchain-versions.md)                        | Toolchain versions and deviations from latest                     | Accepted                  |
-| [0006](0006-design-tokens-themes-and-navigation.md)       | Design tokens, page themes, fonts, and no-JS navigation           | Partly superseded by 0007 |
-| [0007](0007-utility-first-styling-stack.md)               | Utility-first styling: Tailwind, shadcn/ui, Radix, Motion, Lucide | Accepted                  |
-| [0008](0008-content-model-and-integrity-gate.md)          | Content model, fixtures, and build-time integrity gate            | Accepted                  |
-| [0009](0009-profile-content-and-fixture-browser-tests.md) | Profile content, empty states, and fixture browser tests          | Accepted                  |
+| ADR                                                          | Title                                                             | Status                    |
+| ------------------------------------------------------------ | ----------------------------------------------------------------- | ------------------------- |
+| [0001](0001-astro-static-output.md)                          | Astro with fully static output                                    | Accepted                  |
+| [0002](0002-local-content-provider-boundary.md)              | Local content behind a provider boundary                          | Accepted                  |
+| [0003](0003-svg-typescript-atlas.md)                         | Engineering Atlas as SVG and TypeScript                           | Accepted                  |
+| [0004](0004-ci-built-artifact-static-nginx-deployment.md)    | CI-built artifact, static Nginx deployment                        | Accepted                  |
+| [0005](0005-toolchain-versions.md)                           | Toolchain versions and deviations from latest                     | Accepted                  |
+| [0006](0006-design-tokens-themes-and-navigation.md)          | Design tokens, page themes, fonts, and no-JS navigation           | Partly superseded by 0007 |
+| [0007](0007-utility-first-styling-stack.md)                  | Utility-first styling: Tailwind, shadcn/ui, Radix, Motion, Lucide | Accepted                  |
+| [0008](0008-content-model-and-integrity-gate.md)             | Content model, fixtures, and build-time integrity gate            | Accepted                  |
+| [0009](0009-profile-content-and-fixture-browser-tests.md)    | Profile content, empty states, and fixture browser tests          | Accepted                  |
+| [0010](0010-evidence-based-work-model-and-private-drafts.md) | Evidence-based work model and private drafts                      | Accepted                  |
+| [0011](0011-atlas-relationships-layout-and-interaction.md)   | Atlas relationships, layout, interaction, and domain pages        | Accepted                  |
 
 ## Template
 

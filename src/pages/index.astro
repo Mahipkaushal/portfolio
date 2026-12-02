@@ -11,21 +11,24 @@ import ContactCta from '@/components/home/ContactCta.astro';
 import HomeHero from '@/components/home/HomeHero.astro';
 import SelectedWork from '@/components/home/SelectedWork.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildAtlasGraph } from '@/lib/atlas/graph';
 import { content } from '@/lib/content';
 
-const [profile, domains, featuredWork, experience] = await Promise.all([
+const [profile, domains, work, featuredWork, experience] = await Promise.all([
   content.getProfile(),
   content.getDomains(),
+  content.getWorkItems(),
   content.getFeaturedWorkItems(),
   content.getExperience(),
 ]);
+const atlas = buildAtlasGraph(domains, work);
 const hasCapabilities = domains.some((domain) => domain.capabilities.length > 0);
 ---
 
 <BaseLayout theme="dark" description={profile?.summary} noindex={profile === null}>
   <HomeHero profile={profile} />
-  {domains.length > 0 && <AtlasPreview domains={domains} />}
-  {featuredWork.length > 0 && <SelectedWork items={featuredWork} />}
+  {atlas.nodes.length > 0 && <AtlasPreview graph={atlas} />}
+  {featuredWork.length > 0 && <SelectedWork items={featuredWork} domains={domains} />}
   {hasCapabilities && <CapabilityGroups domains={domains} />}
   {experience.length > 0 && <CareerOverview entries={experience} />}
   <ContactCta />

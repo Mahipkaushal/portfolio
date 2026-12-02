@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { displayUrl, formatPeriod, formatYearMonth, periodBounds } from '@/lib/format';
+import {
+  displayUrl,
+  formatAttribution,
+  formatOwnership,
+  formatPeriod,
+  formatYearMonth,
+  periodBounds,
+} from '@/lib/format';
 
 describe('formatYearMonth', () => {
   it.each([
@@ -43,5 +50,31 @@ describe('displayUrl', () => {
     ['https://example.com/', 'example.com'],
   ])('shows %s as %s', (input, expected) => {
     expect(displayUrl(input)).toBe(expected);
+  });
+});
+
+describe('formatOwnership', () => {
+  it('combines roles into one sentence-case phrase', () => {
+    expect(formatOwnership(['contributor'])).toBe('Contributor');
+    expect(formatOwnership(['backend-owner', 'integrator'])).toBe('Backend owner and integrator');
+    expect(formatOwnership(['technical-lead', 'delivery-owner', 'ai-assisted'])).toBe(
+      'Technical lead, delivery owner and AI-assisted developer',
+    );
+  });
+
+  it('keeps the capitals of a leading proper noun', () => {
+    expect(formatOwnership(['ai-assisted'])).toBe('AI-assisted developer');
+  });
+});
+
+describe('formatAttribution', () => {
+  it('adds organisation and client only when set', () => {
+    expect(formatAttribution({ ownership: ['contributor'] })).toBe('Contributor');
+    expect(formatAttribution({ ownership: ['contributor'], organisation: 'Org' })).toBe(
+      'Contributor at Org',
+    );
+    expect(
+      formatAttribution({ ownership: ['backend-owner'], organisation: 'Org', client: 'Client' }),
+    ).toBe('Backend owner at Org, for Client');
   });
 });

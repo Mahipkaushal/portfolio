@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   SLUG_PATTERN,
   externalLink,
+  ownership,
   period,
   publicationStatus,
   yearMonth,
@@ -76,9 +77,23 @@ describe('SLUG_PATTERN', () => {
   );
 });
 
+describe('ownership', () => {
+  it('accepts one or more distinct roles', () => {
+    expect(ownership.parse(['backend-owner', 'integrator'])).toEqual([
+      'backend-owner',
+      'integrator',
+    ]);
+  });
+
+  it.each([[[]], [['contributor', 'contributor']], [['sole']]])('rejects %j', (roles) => {
+    expect(ownership.safeParse(roles).success).toBe(false);
+  });
+});
+
 describe('resolveContentSource', () => {
-  it('uses fixtures only in fixtures mode', () => {
+  it('uses fixtures or drafts only in those modes', () => {
     expect(resolveContentSource('fixtures')).toBe('fixtures');
+    expect(resolveContentSource('drafts')).toBe('drafts');
     expect(resolveContentSource('production')).toBe('content');
     expect(resolveContentSource('development')).toBe('content');
   });

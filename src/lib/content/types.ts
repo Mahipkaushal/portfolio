@@ -10,7 +10,18 @@ import type { ImageMetadata } from 'astro';
 import type { render } from 'astro:content';
 
 export type PublicationStatus = 'draft' | 'published';
-export type Ownership = 'sole' | 'lead' | 'contributor';
+/** See `ownershipRole` in ./fields for definitions. */
+export type Ownership =
+  | 'primary-developer'
+  | 'backend-owner'
+  | 'frontend-owner'
+  | 'co-lead'
+  | 'technical-lead'
+  | 'delivery-owner'
+  | 'contributor'
+  | 'integrator'
+  | 'ai-assisted';
+export type Engagement = 'employment' | 'contract' | 'personal';
 export type WorkArrangement = 'on-site' | 'hybrid' | 'remote';
 export type LinkKind = 'source' | 'demo' | 'article' | 'other';
 
@@ -48,17 +59,23 @@ export interface Domain extends EntryBase {
   description?: string | undefined;
   /** Position in the atlas and domain lists; lower comes first. */
   order: number;
-  relatedSlugs: readonly string[];
   capabilities: readonly string[];
 }
 
 export interface WorkItem extends EntryBase {
   title: string;
+  /** What the product is, in a sentence. */
   summary: string;
-  domainSlugs: readonly string[];
-  ownership: Ownership;
+  /** One specific engineering contribution. */
+  contribution?: string | undefined;
+  primaryDomainSlug: string;
+  secondaryDomainSlugs: readonly string[];
+  /** One or more ownership roles, in the order they should be shown. */
+  ownership: readonly Ownership[];
   role?: string | undefined;
   organisation?: string | undefined;
+  client?: string | undefined;
+  engagement?: Engagement | undefined;
   period?: Period | undefined;
   technologies: readonly string[];
   featured: boolean;

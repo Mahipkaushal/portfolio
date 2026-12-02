@@ -1,0 +1,60 @@
+---
+/**
+ * The Engineering Atlas as a semantic list: the primary view on small screens
+ * and the text equivalent of AtlasMap everywhere. It carries the same
+ * information as the map (number, domain, relationships, and work counts) plus
+ * each domain's summary, and every domain and relationship is a link.
+ */
+import { describeWorkCounts, type AtlasGraph } from '@/lib/atlas/graph';
+
+export interface Props {
+  graph: AtlasGraph;
+  /** Heading level for domain titles, to fit the page outline. */
+  headingLevel?: 2 | 3 | undefined;
+  /** Show only the first `limit` domains (a preview). Related links still reach the rest. */
+  limit?: number | undefined;
+}
+
+const { graph, headingLevel = 2, limit } = Astro.props;
+const shown = limit === undefined ? graph.nodes : graph.nodes.slice(0, limit);
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+const bySlug = new Map(graph.nodes.map((node) => [node.slug, node]));
+const number = (index: number): string => String(index).padStart(2, '0');
+---
+
+<ol role="list" class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+  {shown.map((node) => {
+    const counts = describeWorkCounts(node);
+    const related = node.related.flatMap((slug) => bySlug.get(slug) ?? []);
+    return (
+      <li class="grid content-start gap-2 border-t border-border pt-4">
+        <span aria-hidden="true" class="font-mono text-sm text-primary">
+          {number(node.index)}
+        </span>
+        <Heading class="text-xl font-semibold">
+          <a href={node.href} class="text-foreground hover:text-primary-strong">
+            {node.title}
+          </a>
+        </Heading>
+        <p class="text-muted-foreground">{node.summary}</p>
+        {counts !== '' && <p class="font-mono text-sm text-muted-foreground">{counts}</p>}
+        {related.length > 0 && (
+          <p class="text-sm text-muted-foreground">
+            <span class="text-foreground">Related:</span>{' '}
+            {related.map((other, i) => (
+              <>
+                {i > 0 && ', '}
+                <a
+                  href={other.href}
+                  class="underline decoration-border underline-offset-4 hover:text-primary-strong hover:decoration-primary"
+                >
+                  {other.title}
+                </a>
+              </>
+            ))}
+          </p>
+        )}
+      </li>
+    );
+  })}
+</ol>

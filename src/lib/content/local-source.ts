@@ -35,7 +35,6 @@ function toDomain({ id, data }: CollectionEntry<'domains'>): Domain {
     summary: data.summary,
     description: data.description,
     order: data.order,
-    relatedSlugs: data.related.map((ref) => ref.id),
     capabilities: data.capabilities,
   };
 }
@@ -47,10 +46,14 @@ function toWorkItem({ id, data }: CollectionEntry<'work'>): WorkItem {
     fixture: data.fixture,
     title: data.title,
     summary: data.summary,
-    domainSlugs: data.domains.map((ref) => ref.id),
+    contribution: data.contribution,
+    primaryDomainSlug: data.primaryDomain.id,
+    secondaryDomainSlugs: data.secondaryDomains.map((ref) => ref.id),
     ownership: data.ownership,
     role: data.role,
     organisation: data.organisation,
+    client: data.client,
+    engagement: data.engagement,
     period: data.period,
     technologies: data.technologies,
     featured: data.featured,

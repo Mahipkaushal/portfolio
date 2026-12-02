@@ -3,6 +3,8 @@
 # ===========================================
 # Internal planning docs (kept local only); ADRs in docs/adr/ are committed
 docs/internal/
+# Unapproved content drafts, previewed with `npm run dev:drafts` (kept local only)
+src/content-drafts/
 
 # ===========================================
 # Dependencies

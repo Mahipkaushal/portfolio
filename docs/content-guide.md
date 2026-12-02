@@ -46,30 +46,61 @@ published, the homepage shows only the name and the About page is not indexed.
 | `summary`      | yes      | One or two sentences, max 280 characters.                   |
 | `description`  | no       | Longer text for the domain page.                            |
 | `order`        | yes      | Integer ≥ 0. Position in the atlas and lists (lower first). |
-| `related`      | no       | Slugs of related domains.                                   |
 | `capabilities` | no       | Approved capability statements. No proficiency ratings.     |
 | `status`       | no       | `draft` (default) or `published`.                           |
 
+Keep `summary` to about 140 characters: it is the description on atlas cards. Domains don't declare
+relationships. Two domains are connected in the atlas only when a work item names one as its
+primary domain and the other as a secondary domain, so every connection is backed by a project.
+
 ### Work item (`src/content/work/<slug>.yaml`)
 
-| Field           | Required | Notes                                                                            |
-| --------------- | -------- | -------------------------------------------------------------------------------- |
-| `title`         | yes      |                                                                                  |
-| `summary`       | yes      | Max 280 characters.                                                              |
-| `domains`       | yes      | At least one domain slug.                                                        |
-| `ownership`     | yes      | `sole`, `lead`, or `contributor`. States what the owner did versus the team.     |
-| `role`          | no       | The owner's role on this work.                                                   |
-| `organisation`  | no       | Only with permission to name it publicly.                                        |
-| `period`        | no       | `{ start: YYYY-MM, end: YYYY-MM }`. Omit `end` if ongoing.                       |
-| `technologies`  | no       | Spell each technology identically everywhere (checked).                          |
-| `featured`      | no       | `true` to show on the homepage.                                                  |
-| `featuredOrder` | no       | Integer; order among featured items. Only with `featured: true`; must be unique. |
-| `links`         | no       | `{ label, url, kind, approved }`. HTTPS, public domains only.                    |
-| `cover`         | no       | `{ src, alt }`. See [Images](#images).                                           |
-| `status`        | no       | `draft` (default) or `published`.                                                |
+| Field              | Required | Notes                                                                            |
+| ------------------ | -------- | -------------------------------------------------------------------------------- |
+| `title`            | yes      |                                                                                  |
+| `summary`          | yes      | What the product is, in one sentence. Max 280 characters.                        |
+| `contribution`     | no       | One specific engineering contribution, shown on cards. Max 280 characters.       |
+| `primaryDomain`    | yes      | Exactly one domain slug: drives the atlas, filtering, and page hierarchy.        |
+| `secondaryDomains` | no       | Other domain slugs. Must not repeat the primary domain.                          |
+| `ownership`        | yes      | One or more roles; see [Ownership](#ownership). Each listed once.                |
+| `role`             | no       | The owner's role or title on this work.                                          |
+| `organisation`     | no       | The employer or engaging organisation. Only with permission to name it.          |
+| `client`           | no       | The client the work was delivered for, if different. Only with permission.       |
+| `engagement`       | no       | `employment`, `contract`, or `personal`. Omit unless confirmed.                  |
+| `period`           | no       | `{ start: YYYY-MM, end: YYYY-MM }`. Omit `end` if ongoing.                       |
+| `technologies`     | no       | Three to six, spelled identically everywhere (checked).                          |
+| `featured`         | no       | `true` to show on the homepage.                                                  |
+| `featuredOrder`    | no       | Integer; order among featured items. Only with `featured: true`; must be unique. |
+| `links`            | no       | `{ label, url, kind, approved }`. HTTPS, public domains only.                    |
+| `cover`            | no       | `{ src, alt }`. See [Images](#images).                                           |
+| `status`           | no       | `draft` (default) or `published`.                                                |
 
 Link `kind` is `source`, `demo`, `article`, or `other`. A **published** work item may only contain
 links with `approved: true`; the owner sets this after checking the link is public and permitted.
+
+Never infer `organisation`, `client`, or `engagement` from a brand, repository, or email address.
+Cards combine ownership, organisation, and client into one line, for example "Backend owner and
+integrator at Example Ltd, for Client Co".
+
+#### Ownership
+
+List what the owner was responsible for, in the order it should read. None of these means "built
+alone": being the only author of a repository is still `primary-developer`.
+
+| Value               | Shown as              | Meaning                                                                   |
+| ------------------- | --------------------- | ------------------------------------------------------------------------- |
+| `primary-developer` | primary developer     | Owned most of the relevant implementation.                                |
+| `backend-owner`     | backend owner         | Owned a defined backend area, not necessarily the whole product.          |
+| `frontend-owner`    | frontend owner        | Owned a defined frontend area.                                            |
+| `co-lead`           | co-lead               | Shared technical ownership with another engineer.                         |
+| `technical-lead`    | technical lead        | Technical direction and coordination, with project-specific evidence.     |
+| `delivery-owner`    | delivery owner        | Requirements, planning, coordination, testing, and release.               |
+| `contributor`       | contributor           | Implemented a defined part of the product.                                |
+| `integrator`        | integrator            | Packaged, integrated, deployed, or released it without owning core logic. |
+| `ai-assisted`       | AI-assisted developer | Wrote specifications, directed AI coding agents, reviewed their output.   |
+
+Never describe a contributor as the sole developer, and never treat delivery ownership or
+AI-assisted development as authorship of all the code.
 
 ### Case study (`src/content/case-studies/<slug>.mdx`)
 
@@ -153,6 +184,20 @@ download>`), using `EditorialLayout`.
    domains, then work items, then case studies.
 3. To publish, complete the checklist below, then set `status: published`.
 
+### Private drafts
+
+Content that names clients or describes work nobody has approved yet must not be committed: the
+repository may be public, and a draft in Git is published in all but name. Keep it in
+**`src/content-drafts/`**, which mirrors `src/content/` and is git-ignored.
+
+- `npm run dev:drafts`: the dev server with `src/content/` plus `src/content-drafts/`. Builds refuse
+  this mode, so private drafts can't reach `dist/`.
+- File names must be unique across both folders. A draft named like a committed entry replaces it
+  (Astro prints a duplicate-ID warning).
+- To publish a private draft, move its file to `src/content/`, then follow the steps above.
+- Open questions about drafts belong in the owner's private review list in `docs/internal/`, not
+  in content files.
+
 ### Publication checklist
 
 - [ ] Every fact comes from the approved project-content document.
@@ -174,6 +219,7 @@ Content is checked in two layers, and either one fails the build:
    the content as a whole:
    - slug format and uniqueness
    - references between entries that resolve
+   - secondary domains that don't repeat the primary domain or each other
    - no published entry referencing a draft
    - at most one case study per work item
    - `featuredOrder` usage

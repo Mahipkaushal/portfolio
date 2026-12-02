@@ -13,6 +13,11 @@ import { resolveContentSource } from './source';
 
 export const contentSource = resolveContentSource(import.meta.env.MODE);
 
+// Private drafts are for local review only: never build them.
+if (contentSource === 'drafts' && !import.meta.env.DEV) {
+  throw new Error('`--mode drafts` is for the dev server only (`npm run dev:drafts`).');
+}
+
 export const content = createContentProvider(localContentAdapter, {
   includeDrafts: import.meta.env.DEV,
   contentSource,

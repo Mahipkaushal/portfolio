@@ -13,10 +13,7 @@ function issues(data: ContentSnapshot, contentSource: ContentSource = 'content')
 describe('validateContent', () => {
   it('accepts consistent content', () => {
     const data = snapshot({
-      domains: [
-        domain({ slug: 'd-one', relatedSlugs: ['d-two'] }),
-        domain({ slug: 'd-two', relatedSlugs: ['d-one'] }),
-      ],
+      domains: [domain({ slug: 'd-one' }), domain({ slug: 'd-two' })],
       work: [workItem({ slug: 'w-one', technologies: ['TypeScript'] })],
       caseStudies: [caseStudy({ slug: 'cs-one', workSlug: 'w-one' })],
       experience: [experience({ slug: 'role', technologies: ['TypeScript'] })],
@@ -60,23 +57,35 @@ describe('validateContent', () => {
     it('rejects references to missing entries', () => {
       const result = issues(
         snapshot({
-          domains: [domain({ slug: 'd-one', relatedSlugs: ['nope'] })],
-          work: [workItem({ slug: 'w', domainSlugs: ['ghost'] })],
+          work: [workItem({ slug: 'w', primaryDomainSlug: 'ghost' })],
           caseStudies: [caseStudy({ slug: 'cs', workSlug: 'missing-work' })],
         }),
       );
       expect(result).toEqual([
-        'domains/d-one: references missing domains entry "nope".',
         'work/w: references missing domains entry "ghost".',
         'caseStudies/cs: references missing work entry "missing-work".',
       ]);
     });
 
-    it('rejects a domain related to itself', () => {
+    it('checks secondary domains: exist, not the primary, listed once', () => {
       const result = issues(
-        snapshot({ domains: [domain({ slug: 'd-one', relatedSlugs: ['d-one'] })] }),
+        snapshot({
+          domains: [domain({ slug: 'd-one' }), domain({ slug: 'd-two', status: 'draft' })],
+          work: [
+            workItem({
+              slug: 'w',
+              primaryDomainSlug: 'd-one',
+              secondaryDomainSlugs: ['d-one', 'ghost', 'd-two', 'ghost'],
+            }),
+          ],
+        }),
       );
-      expect(result).toEqual(['domains/d-one: must not relate to itself.']);
+      expect(result).toEqual([
+        'work/w: "d-one" is the primary domain; remove it from secondaryDomains.',
+        'work/w: references missing domains entry "ghost".',
+        'work/w: is published but references draft domains entry "d-two".',
+        'work/w: secondary domain "ghost" is listed twice.',
+      ]);
     });
 
     it('rejects published entries that reference drafts, but allows drafts to', () => {
@@ -84,8 +93,8 @@ describe('validateContent', () => {
         snapshot({
           domains: [domain({ slug: 'd-one', status: 'draft' })],
           work: [
-            workItem({ slug: 'published', domainSlugs: ['d-one'] }),
-            workItem({ slug: 'draft', domainSlugs: ['d-one'], status: 'draft' }),
+            workItem({ slug: 'published', primaryDomainSlug: 'd-one' }),
+            workItem({ slug: 'draft', primaryDomainSlug: 'd-one', status: 'draft' }),
           ],
         }),
       );
@@ -111,6 +120,16 @@ describe('validateContent', () => {
   describe('fixtures', () => {
     it('rejects fixture entries in real content', () => {
       const result = issues(snapshot({ domains: [domain({ slug: 'd-one', fixture: true })] }));
+      expect(result).toEqual([
+        'domains/d-one: fixture entries must live in src/content-fixtures/.',
+      ]);
+    });
+
+    it('rejects fixture entries among private drafts', () => {
+      const result = issues(
+        snapshot({ domains: [domain({ slug: 'd-one', fixture: true })] }),
+        'drafts',
+      );
       expect(result).toEqual([
         'domains/d-one: fixture entries must live in src/content-fixtures/.',
       ]);

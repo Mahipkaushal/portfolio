@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "astro dev",
     "dev:fixtures": "astro dev --mode fixtures",
+    "dev:drafts": "astro dev --mode drafts",
     "build": "astro check && node --import ./scripts/fs-retry-windows.mjs ./node_modules/astro/bin/astro.mjs build",
     "build:fixtures": "node --import ./scripts/fs-retry-windows.mjs ./node_modules/astro/bin/astro.mjs build --mode fixtures --outDir dist-fixtures",
     "preview": "astro preview",

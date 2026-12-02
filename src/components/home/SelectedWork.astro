@@ -1,43 +1,28 @@
 ---
 /**
- * Featured work items, in `featuredOrder`. Every detail comes from content
- * data. Cards link to their work pages once those exist (Milestone 5).
+ * Featured work items, in `featuredOrder`, as work cards naming each item's
+ * primary domain.
  */
 import ButtonLink from '@/components/shared/ButtonLink.astro';
-import { ContentCard } from '@/components/shared/ContentCard';
-import PeriodRange from '@/components/shared/PeriodRange.astro';
 import Section from '@/components/shared/Section.astro';
-import TechList from '@/components/shared/TechList.astro';
-import type { WorkItem } from '@/lib/content';
-import { OWNERSHIP_LABELS } from '@/lib/format';
+import WorkCard from '@/components/work/WorkCard.astro';
+import type { Domain, WorkItem } from '@/lib/content';
 
 export interface Props {
   items: readonly WorkItem[];
+  /** Visible domains, to name each item's primary domain. */
+  domains: readonly Domain[];
 }
 
-const { items } = Astro.props;
+const { items, domains } = Astro.props;
+const domainTitle = new Map(domains.map((d) => [d.slug, d.title]));
 ---
 
 <Section id="work" eyebrow="Work" title="Selected work">
   <ul role="list" class="grid gap-6 md:grid-cols-2">
     {items.map((item) => (
       <li class="grid">
-        <ContentCard title={item.title}>
-          <span slot="meta">
-            {OWNERSHIP_LABELS[item.ownership]}
-            {item.period && (
-              <>
-                <span aria-hidden="true"> · </span>
-                <PeriodRange period={item.period} />
-              </>
-            )}
-          </span>
-          {item.organisation && <p class="mb-2 text-foreground">{item.organisation}</p>}
-          <p>{item.summary}</p>
-          {item.technologies.length > 0 && (
-            <TechList slot="footer" technologies={item.technologies} />
-          )}
-        </ContentCard>
+        <WorkCard item={item} domainTitle={domainTitle.get(item.primaryDomainSlug)} />
       </li>
     ))}
   </ul>

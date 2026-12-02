@@ -1,10 +1,14 @@
 # FIXTURE: sample data, not real content.
 title: Fixture Work Item One
 summary: Placeholder work item with a case study, used to develop layouts. Not real content.
-domains: [fixture-domain-alpha, fixture-domain-beta]
-ownership: lead
+contribution: Placeholder sentence describing one specific contribution. Not real content.
+primaryDomain: fixture-domain-alpha
+secondaryDomains: [fixture-domain-beta]
+ownership: [backend-owner, integrator]
 role: Placeholder role description.
 organisation: Example Organisation (fixture)
+client: Example Client (fixture)
+engagement: employment
 period:
   start: 2020-01
   end: 2021-06

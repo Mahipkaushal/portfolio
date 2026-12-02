@@ -1,50 +1,33 @@
 ---
 /**
- * Compact Engineering Atlas preview: the first few domains as a readable,
- * ordered list with their relationships, and a route to the full atlas.
- *
- * This list is also the no-JS, non-visual equivalent of the atlas. The visual
- * SVG preview is added with the atlas itself (Milestone 4), and domains link
- * to their pages once those exist (Milestone 5).
+ * Compact Engineering Atlas preview: the map (medium screens up) and the
+ * first few domains as a list, with a route to the full atlas. The list is the
+ * small-screen and non-visual equivalent of the map.
  */
+import AtlasList from '@/components/atlas/AtlasList.astro';
+import AtlasMap from '@/components/atlas/AtlasMap.astro';
 import ButtonLink from '@/components/shared/ButtonLink.astro';
 import Section from '@/components/shared/Section.astro';
-import type { Domain } from '@/lib/content';
+import type { AtlasGraph } from '@/lib/atlas/graph';
 
 export interface Props {
-  domains: readonly Domain[];
-  /** How many domains to preview. */
+  graph: AtlasGraph;
+  /** How many domains the list previews. */
   limit?: number | undefined;
 }
 
-const { domains, limit = 6 } = Astro.props;
-const shown = domains.slice(0, limit);
-const remaining = domains.length - shown.length;
-const titleBySlug = new Map(domains.map((d) => [d.slug, d.title]));
-const relatedTitles = (domain: Domain): string[] =>
-  domain.relatedSlugs.flatMap((slug) => titleBySlug.get(slug) ?? []);
+const { graph, limit = 6 } = Astro.props;
+const remaining = Math.max(0, graph.nodes.length - limit);
 ---
 
 <Section id="atlas" eyebrow="Engineering Atlas" title="Engineering domains">
-  <ol role="list" class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-    {shown.map((domain, index) => {
-      const related = relatedTitles(domain);
-      return (
-        <li class="grid content-start gap-2 border-t border-border pt-4">
-          <span aria-hidden="true" class="font-mono text-sm text-primary">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <h3 class="text-xl font-semibold">{domain.title}</h3>
-          <p class="text-muted-foreground">{domain.summary}</p>
-          {related.length > 0 && (
-            <p class="font-mono text-sm text-muted-foreground">
-              <span class="text-foreground">Related:</span> {related.join(', ')}
-            </p>
-          )}
-        </li>
-      );
-    })}
-  </ol>
+  <AtlasMap
+    graph={graph}
+    id="atlas-preview-map"
+    mode="navigate"
+    class="mx-auto mb-16 hidden max-w-4xl md:block"
+  />
+  <AtlasList graph={graph} headingLevel={3} limit={limit} />
   <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
     <ButtonLink href="/atlas/" variant="outline">
       Open the full atlas

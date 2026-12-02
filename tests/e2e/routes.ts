@@ -11,7 +11,7 @@ export interface RouteExpectation {
 export const ROUTES: readonly RouteExpectation[] = [
   { path: '/', theme: 'dark', placeholder: false },
   { path: '/work/', theme: 'light', placeholder: true },
-  { path: '/atlas/', theme: 'dark', placeholder: true },
+  { path: '/atlas/', theme: 'dark', placeholder: false },
   { path: '/experience/', theme: 'light', placeholder: false },
   { path: '/lab/', theme: 'dark', placeholder: true },
   { path: '/about/', theme: 'light', placeholder: false },
