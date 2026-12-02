@@ -1,0 +1,52 @@
+---
+/**
+ * Every atlas domain as a card: number, name, what the domain covers, and
+ * project count. Relationships are left to the map, the selection panel, and
+ * domain pages. The whole card links to the domain's page. Cards are the complete atlas on every screen size, including
+ * where the map is hidden or scripts don't run.
+ *
+ * Each card's `id` is the domain's anchor, which map and selector links
+ * target; the explorer script marks the selected domain's card.
+ */
+import { ArrowRight } from 'lucide-react';
+import { ContentCard } from '@/components/shared/ContentCard';
+import { describeWorkCounts, domainAnchor, nodeNumber, type AtlasGraph } from '@/lib/atlas/graph';
+
+export interface Props {
+  graph: AtlasGraph;
+}
+
+const { graph } = Astro.props;
+---
+
+<ul role="list" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+  {graph.nodes.map((node) => {
+    return (
+      <li id={domainAnchor(node.slug)} data-domain-card={node.slug} class="grid scroll-mt-28">
+        <ContentCard
+          title={node.title}
+          href={node.href}
+          className="in-data-selected:ring-2 in-data-selected:ring-primary"
+        >
+          <span slot="meta" class="flex items-center justify-between gap-3">
+            <span class="text-primary">{nodeNumber(node)}</span>
+            <span class="hidden rounded-full border border-primary px-2 py-0.5 text-xs text-primary in-data-selected:inline">
+              Selected
+            </span>
+          </span>
+          <p class="leading-relaxed">{node.summary}</p>
+          <div slot="footer" class="grid w-full gap-1.5 text-sm text-muted-foreground">
+            <p class="font-mono">{describeWorkCounts(node) || 'No published projects yet'}</p>
+            <p
+              aria-hidden="true"
+              class="mt-3 inline-flex items-center gap-1.5 font-medium text-primary"
+            >
+              Explore domain
+              <ArrowRight className="size-4" />
+            </p>
+          </div>
+        </ContentCard>
+      </li>
+    );
+  })}
+</ul>

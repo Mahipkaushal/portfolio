@@ -1,0 +1,232 @@
+---
+/**
+ * The Engineering Atlas as an SVG map, generated at build time from the atlas
+ * graph (ADR 0003, ADR 0011). Lines join domains that share projects; thicker
+ * lines share more. Domains without shared projects sit in a row below a rule.
+ *
+ * Two modes:
+ * - `navigate` (homepage preview): each domain links to its page.
+ * - `explore` (atlas page): each domain links to its card on the page and
+ *   carries `data-select`, which the AtlasExplorer script turns into
+ *   selection. Without JavaScript, the link still jumps to the card.
+ *
+ * Hover and focus highlighting and tooltips are CSS generated from the graph
+ * (src/lib/atlas/highlight.ts); they need no JavaScript.
+ */
+import { cn } from '@/lib/utils';
+import {
+  describeWorkCounts,
+  domainAnchor,
+  nodeNumber,
+  type AtlasGraph,
+  type AtlasNode,
+} from '@/lib/atlas/graph';
+import { atlasHighlightCss } from '@/lib/atlas/highlight';
+import {
+  LABEL_FONT_SIZE,
+  NODE_RADIUS,
+  layoutAtlas,
+  type LabelAnchor,
+  type MapNode,
+} from '@/lib/atlas/layout';
+
+export interface Props {
+  graph: AtlasGraph;
+  /** Unique on the page; scopes the highlighting rules. */
+  id: string;
+  mode: 'navigate' | 'explore';
+  class?: string | undefined;
+}
+
+const { graph, id, mode, class: className } = Astro.props;
+const layout = layoutAtlas(graph);
+const highlightCss = layout ? atlasHighlightCss(graph, `#${id}`) : '';
+
+const TOOLTIP_PROJECTS = 3;
+const descriptionId = (slug: string): string => `${id}-${slug}-work`;
+const hrefFor = (node: AtlasNode): string =>
+  mode === 'explore' ? `#${domainAnchor(node.slug)}` : node.href;
+
+/** Lines join domains sharing projects: wider for more. */
+const edgeWidth = (projects: number): number => Math.min(4, 1.5 + 0.75 * (projects - 1));
+
+/**
+ * Lines of a wrapped label need a space between them in the link's text, or
+ * it reads "Risk andEngineering". Each line is positioned separately, so the
+ * space goes on the side away from the anchor, where it can't move the text.
+ */
+const spacedLine = (anchor: LabelAnchor, text: string, index: number, count: number): string => {
+  if (anchor === 'end') return index === 0 ? text : ` ${text}`;
+  return index === count - 1 ? text : `${text} `;
+};
+
+/** The smallest rectangle around a node's circle and its label. */
+const hitArea = (node: MapNode): { x: number; y: number; width: number; height: number } => {
+  const { box } = node.label;
+  const x = Math.min(node.x - NODE_RADIUS, box.x);
+  const y = Math.min(node.y - NODE_RADIUS, box.y);
+  return {
+    x,
+    y,
+    width: Math.max(node.x + NODE_RADIUS, box.x + box.width) - x,
+    height: Math.max(node.y + NODE_RADIUS, box.y + box.height) - y,
+  };
+};
+
+const percent = (value: number, origin: number, size: number): string =>
+  `${String(Math.round(((value - origin) / size) * 10000) / 100)}%`;
+---
+
+{layout && (
+  <div id={id} data-atlas-map class={cn('relative', className)}>
+    <svg
+      viewBox={layout.viewBox}
+      role="group"
+      aria-label="Map of engineering domains"
+      class="block h-auto w-full"
+      font-size={LABEL_FONT_SIZE}
+    >
+      <style is:inline set:html={highlightCss} />
+      {/* Clicking empty space clears the selection (explore mode). */}
+      <rect
+        data-map-background
+        x={layout.box.x}
+        y={layout.box.y}
+        width={layout.box.width}
+        height={layout.box.height}
+        fill="transparent"
+      />
+      <g aria-hidden="true" fill="none" class="stroke-muted-foreground">
+        {layout.edges.map((edge) => (
+          <path
+            data-edge
+            data-ends={`${edge.source} ${edge.target}`}
+            d={edge.d}
+            stroke-width={edgeWidth(edge.projects.length)}
+            stroke-opacity="0.7"
+            stroke-linecap="round"
+            class="motion-safe:transition-[opacity,stroke] motion-safe:duration-200"
+          />
+        ))}
+      </g>
+      {layout.divider && (
+        <line
+          aria-hidden="true"
+          x1={layout.divider.x1}
+          x2={layout.divider.x2}
+          y1={layout.divider.y}
+          y2={layout.divider.y}
+          stroke-width="1"
+          class="stroke-border"
+        />
+      )}
+      {layout.caption && (
+        <text
+          x={layout.caption.x}
+          y={layout.caption.y}
+          text-anchor="middle"
+          dominant-baseline="middle"
+          font-size="12"
+          class="fill-muted-foreground font-mono tracking-wide uppercase"
+        >
+          {layout.caption.text}
+        </text>
+      )}
+      {layout.nodes.map((node) => {
+        const counts = describeWorkCounts(node);
+        return (
+          <a
+            href={hrefFor(node)}
+            data-node={node.slug}
+            data-near={node.related.join(' ')}
+            data-select={mode === 'explore' ? node.slug : undefined}
+            aria-label={`${nodeNumber(node)} ${node.title}`}
+            aria-describedby={counts === '' ? undefined : descriptionId(node.slug)}
+            class="group cursor-pointer outline-none motion-safe:transition-opacity motion-safe:duration-200"
+          >
+            {counts !== '' && <desc id={descriptionId(node.slug)}>{counts}</desc>}
+            {/* Hit area over the node and its label, including the gap between them. */}
+            <rect {...hitArea(node)} fill="transparent" />
+            {/* Selection: a dashed outer ring and a filled node, not colour alone. */}
+            <circle
+              cx={node.x}
+              cy={node.y}
+              r={NODE_RADIUS + 7}
+              fill="none"
+              stroke-width="1.5"
+              stroke-dasharray="3 3"
+              class="stroke-primary opacity-0 group-aria-[current=true]:opacity-100"
+            />
+            <circle
+              cx={node.x}
+              cy={node.y}
+              r={NODE_RADIUS + 7}
+              fill="none"
+              stroke-width="2"
+              class="stroke-ring opacity-0 group-focus-visible:opacity-100"
+            />
+            <circle
+              cx={node.x}
+              cy={node.y}
+              r={NODE_RADIUS}
+              stroke-width="1.5"
+              class="fill-card stroke-primary motion-safe:transition-colors group-hover:fill-muted group-aria-[current=true]:fill-primary"
+            />
+            <text
+              x={node.x}
+              y={node.y}
+              text-anchor="middle"
+              dominant-baseline="central"
+              font-size="12"
+              class="fill-primary font-mono group-aria-[current=true]:fill-primary-foreground"
+            >
+              {nodeNumber(node)}
+            </text>
+            {/* Not drawn (SVG renders only text inside <text>), but separates
+                  the number from the title in the link's text content. */}{' '}
+            <text
+              text-anchor={node.label.anchor}
+              dominant-baseline="middle"
+              class="fill-foreground font-medium group-hover:fill-primary-strong group-focus-visible:fill-primary-strong group-aria-[current=true]:font-semibold"
+            >
+              {node.label.lines.map((line, i) => (
+                <tspan x={node.label.x} y={line.y}>
+                  {spacedLine(node.label.anchor, line.text, i, node.label.lines.length)}
+                </tspan>
+              ))}
+            </text>
+          </a>
+        );
+      })}
+    </svg>
+    {layout.nodes.map((node) => {
+      const projects = [...node.primaryWork, ...node.secondaryWork];
+      const shown = projects.slice(0, TOOLTIP_PROJECTS);
+      const more = projects.length - shown.length;
+      return (
+        <div
+          data-tooltip={node.slug}
+          aria-hidden="true"
+          style={`left: ${percent(node.x, layout.box.x, layout.box.width)}; top: ${percent(node.y, layout.box.y, layout.box.height)}`}
+          class={cn(
+            'pointer-events-none absolute z-10 hidden w-max max-w-64 -translate-x-1/2 rounded-lg border border-border bg-card px-3 py-2 text-sm',
+            node.tooltip === 'above' ? '-translate-y-[calc(100%+1.75rem)]' : 'translate-y-7',
+          )}
+        >
+          <p class="font-medium text-foreground">{node.title}</p>
+          <p class="font-mono text-xs text-muted-foreground">
+            {describeWorkCounts(node) || 'No published projects yet'}
+          </p>
+          {shown.length > 0 && (
+            <ul class="mt-2 grid gap-0.5 text-muted-foreground">
+              {shown.map((project) => (
+                <li>{project.title}</li>
+              ))}
+              {more > 0 && <li class="text-xs">and {more} more</li>}
+            </ul>
+          )}
+        </div>
+      );
+    })}
+  </div>
+)}

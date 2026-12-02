@@ -1,0 +1,37 @@
+---
+/**
+ * A work item as a card: primary domain and period, attribution (ownership,
+ * organisation, client), what the product is, one specific contribution, and
+ * technologies. Every detail comes from content data. Cards link to their
+ * work pages once those exist (Milestone 5).
+ */
+import { ContentCard } from '@/components/shared/ContentCard';
+import PeriodRange from '@/components/shared/PeriodRange.astro';
+import TechList from '@/components/shared/TechList.astro';
+import type { WorkItem } from '@/lib/content';
+import { formatAttribution } from '@/lib/format';
+
+export interface Props {
+  item: WorkItem;
+  /** Title of the item's primary domain. Omitted where the page is about that domain. */
+  domainTitle?: string | undefined;
+  headingLevel?: 2 | 3 | undefined;
+}
+
+const { item, domainTitle, headingLevel = 3 } = Astro.props;
+const hasMeta = domainTitle !== undefined || item.period !== undefined;
+---
+
+<ContentCard title={item.title} headingLevel={headingLevel}>
+  {hasMeta && (
+    <span slot="meta">
+      {domainTitle}
+      {domainTitle && item.period && <span aria-hidden="true"> · </span>}
+      {item.period && <PeriodRange period={item.period} />}
+    </span>
+  )}
+  <p class="mb-2 text-foreground">{formatAttribution(item)}</p>
+  <p>{item.summary}</p>
+  {item.contribution && <p class="mt-3">{item.contribution}</p>}
+  {item.technologies.length > 0 && <TechList slot="footer" technologies={item.technologies} />}
+</ContentCard>

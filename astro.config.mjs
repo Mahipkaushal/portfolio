@@ -44,6 +44,10 @@ export default defineConfig({
   // Every public route is prerendered at build time. No server runtime.
   output: 'static',
 
+  // Astro's dev toolbar floats over pages in `astro dev` (never in builds). It
+  // covered the atlas map during review and looked like a site control.
+  devToolbar: { enabled: false },
+
   // `/about` is emitted as `dist/about/index.html` and is canonically
   // addressed as `/about/`. This matches Nginx's default directory handling
   // (`/about` -> 301 -> `/about/`), so no custom rewrite rules are needed.

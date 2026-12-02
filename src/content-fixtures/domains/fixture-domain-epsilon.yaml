@@ -1,0 +1,7 @@
+# FIXTURE: sample data, not real content. No relationships and no work items:
+# exercises the atlas row of domains without shared projects.
+title: Fixture Domain Epsilon
+summary: Placeholder domain with no connections. Not real content.
+order: 5
+status: published
+fixture: true

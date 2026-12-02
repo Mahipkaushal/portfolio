@@ -46,9 +46,12 @@ published, the homepage shows only the name and the About page is not indexed.
 | `summary`      | yes      | One or two sentences, max 280 characters.                   |
 | `description`  | no       | Longer text for the domain page.                            |
 | `order`        | yes      | Integer ≥ 0. Position in the atlas and lists (lower first). |
-| `related`      | no       | Slugs of related domains.                                   |
 | `capabilities` | no       | Approved capability statements. No proficiency ratings.     |
 | `status`       | no       | `draft` (default) or `published`.                           |
+
+Keep `summary` to about 140 characters: it is the description on atlas cards. Domains don't declare
+relationships. Two domains are connected in the atlas only when a work item names one as its
+primary domain and the other as a secondary domain, so every connection is backed by a project.
 
 ### Work item (`src/content/work/<slug>.yaml`)
 

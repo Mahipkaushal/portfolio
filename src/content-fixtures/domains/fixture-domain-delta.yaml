@@ -1,0 +1,7 @@
+# FIXTURE: sample data, not real content. No work items: exercises a domain
+# page without work and the atlas row of domains without shared projects.
+title: Fixture Domain Delta
+summary: Placeholder domain with no work items. Not real content.
+order: 4
+status: published
+fixture: true

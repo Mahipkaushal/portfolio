@@ -59,7 +59,6 @@ export interface Domain extends EntryBase {
   description?: string | undefined;
   /** Position in the atlas and domain lists; lower comes first. */
   order: number;
-  relatedSlugs: readonly string[];
   capabilities: readonly string[];
 }
 

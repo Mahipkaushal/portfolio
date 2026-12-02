@@ -112,13 +112,6 @@ export function validateContent(
     }
   };
 
-  for (const domain of snapshot.domains) {
-    for (const related of domain.relatedSlugs) {
-      if (related === domain.slug) report('domains', domain.slug, 'must not relate to itself.');
-      else checkReference({ collection: 'domains', entry: domain }, 'domains', related);
-    }
-  }
-
   for (const item of snapshot.work) {
     const from = { collection: 'work' as const, entry: item };
     checkReference(from, 'domains', item.primaryDomainSlug);

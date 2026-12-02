@@ -32,7 +32,6 @@ export function domain(overrides: Partial<Domain> & { slug: string }): Domain {
     title: `Domain ${overrides.slug}`,
     summary: 'Summary.',
     order: 0,
-    relatedSlugs: [],
     capabilities: [],
     ...overrides,
   };

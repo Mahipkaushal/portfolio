@@ -35,7 +35,6 @@ function toDomain({ id, data }: CollectionEntry<'domains'>): Domain {
     summary: data.summary,
     description: data.description,
     order: data.order,
-    relatedSlugs: data.related.map((ref) => ref.id),
     capabilities: data.capabilities,
   };
 }

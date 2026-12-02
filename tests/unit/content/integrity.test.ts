@@ -13,10 +13,7 @@ function issues(data: ContentSnapshot, contentSource: ContentSource = 'content')
 describe('validateContent', () => {
   it('accepts consistent content', () => {
     const data = snapshot({
-      domains: [
-        domain({ slug: 'd-one', relatedSlugs: ['d-two'] }),
-        domain({ slug: 'd-two', relatedSlugs: ['d-one'] }),
-      ],
+      domains: [domain({ slug: 'd-one' }), domain({ slug: 'd-two' })],
       work: [workItem({ slug: 'w-one', technologies: ['TypeScript'] })],
       caseStudies: [caseStudy({ slug: 'cs-one', workSlug: 'w-one' })],
       experience: [experience({ slug: 'role', technologies: ['TypeScript'] })],
@@ -60,13 +57,11 @@ describe('validateContent', () => {
     it('rejects references to missing entries', () => {
       const result = issues(
         snapshot({
-          domains: [domain({ slug: 'd-one', relatedSlugs: ['nope'] })],
           work: [workItem({ slug: 'w', primaryDomainSlug: 'ghost' })],
           caseStudies: [caseStudy({ slug: 'cs', workSlug: 'missing-work' })],
         }),
       );
       expect(result).toEqual([
-        'domains/d-one: references missing domains entry "nope".',
         'work/w: references missing domains entry "ghost".',
         'caseStudies/cs: references missing work entry "missing-work".',
       ]);
@@ -91,13 +86,6 @@ describe('validateContent', () => {
         'work/w: is published but references draft domains entry "d-two".',
         'work/w: secondary domain "ghost" is listed twice.',
       ]);
-    });
-
-    it('rejects a domain related to itself', () => {
-      const result = issues(
-        snapshot({ domains: [domain({ slug: 'd-one', relatedSlugs: ['d-one'] })] }),
-      );
-      expect(result).toEqual(['domains/d-one: must not relate to itself.']);
     });
 
     it('rejects published entries that reference drafts, but allows drafts to', () => {

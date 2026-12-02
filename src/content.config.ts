@@ -53,7 +53,11 @@ const profile = defineCollection({
   }),
 });
 
-/** Engineering domains: the nodes of the Engineering Atlas. */
+/**
+ * Engineering domains: the nodes of the Engineering Atlas. Relationships
+ * between domains are not declared here: they come from work items that
+ * name one domain as primary and another as secondary (src/lib/atlas).
+ */
 const domains = defineCollection({
   loader: dataLoader('domains'),
   schema: z.strictObject({
@@ -61,7 +65,6 @@ const domains = defineCollection({
     summary: summaryText,
     description: nonEmptyText.optional(),
     order: z.int().nonnegative(),
-    related: z.array(reference('domains')).default([]),
     capabilities: z.array(nonEmptyText).default([]),
     ...entryMeta,
   }),

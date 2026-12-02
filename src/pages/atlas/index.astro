@@ -1,9 +1,62 @@
 ---
-// Placeholder until this page is built (see the implementation plan). Not indexed.
-import ComingSoon from '@/components/placeholder/ComingSoon.astro';
+/**
+ * The full Engineering Atlas: an interactive map of engineering domains and
+ * the projects that connect them (AtlasExplorer), followed by every domain as
+ * a card (DomainCards). Both are generated from one atlas graph. Not indexed
+ * until domains are published.
+ */
+import AtlasExplorer from '@/components/atlas/AtlasExplorer.astro';
+import DomainCards from '@/components/atlas/DomainCards.astro';
+import Container from '@/components/shared/Container.astro';
+import EmptyState from '@/components/shared/EmptyState.astro';
+import PageHeader from '@/components/shared/PageHeader.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildAtlasGraph } from '@/lib/atlas/graph';
+import { content } from '@/lib/content';
+
+const [domains, work] = await Promise.all([content.getDomains(), content.getWorkItems()]);
+const atlas = buildAtlasGraph(domains, work);
+const empty = atlas.nodes.length === 0;
 ---
 
-<BaseLayout title="Engineering Atlas" theme="dark" noindex>
-  <ComingSoon title="Engineering Atlas" />
+<BaseLayout
+  title="Engineering Atlas"
+  description="A map of the engineering domains I work across, and the projects that connect them."
+  theme="dark"
+  noindex={empty}
+>
+  <Container size="wide">
+    <PageHeader
+      eyebrow="Engineering Atlas"
+      title="Engineering Atlas"
+      lede={
+        empty
+          ? undefined
+          : 'The engineering domains I work across, and the projects that connect them.'
+      }
+    />
+    {empty ? (
+      <EmptyState class="mb-section">
+        The atlas will appear here once domains are published.
+      </EmptyState>
+    ) : (
+      <>
+        <section aria-labelledby="atlas-explore-title" class="pb-16">
+          <h2 id="atlas-explore-title" class="sr-only">
+            Explore the map
+          </h2>
+          <AtlasExplorer graph={atlas} />
+        </section>
+        <section
+          aria-labelledby="atlas-domains-title"
+          class="border-t border-border pt-12 pb-section"
+        >
+          <h2 id="atlas-domains-title" class="mb-8 text-2xl font-semibold">
+            All domains
+          </h2>
+          <DomainCards graph={atlas} />
+        </section>
+      </>
+    )}
+  </Container>
 </BaseLayout>

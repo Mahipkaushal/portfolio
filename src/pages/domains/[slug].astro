@@ -1,0 +1,104 @@
+---
+/**
+ * A domain page: the destination of every atlas node. Shows the domain's
+ * summary and description, its capabilities, the work whose primary domain it
+ * is, related work, related domains, and a route back to the atlas. One page
+ * per visible domain; Milestone 5 extends the template (breadcrumbs, links to
+ * work pages).
+ */
+import { ArrowLeft } from 'lucide-react';
+import ButtonLink from '@/components/shared/ButtonLink.astro';
+import Container from '@/components/shared/Container.astro';
+import PageHeader from '@/components/shared/PageHeader.astro';
+import Section from '@/components/shared/Section.astro';
+import WorkCard from '@/components/work/WorkCard.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildAtlasGraph, workInDomain } from '@/lib/atlas/graph';
+import { content } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const domains = await content.getDomains();
+  return domains.map((domain) => ({ params: { slug: domain.slug } }));
+}
+
+const { slug } = Astro.params;
+const [domains, work] = await Promise.all([content.getDomains(), content.getWorkItems()]);
+const domain = domains.find((d) => d.slug === slug);
+if (domain === undefined) throw new Error(`Unknown domain "${String(slug)}".`);
+
+const atlas = buildAtlasGraph(domains, work);
+const node = atlas.nodes.find((n) => n.slug === slug);
+const related = (node?.related ?? []).flatMap((s) => atlas.nodes.find((n) => n.slug === s) ?? []);
+const { primary, secondary } = workInDomain(work, slug);
+const domainTitle = new Map(domains.map((d) => [d.slug, d.title]));
+const number = String(node?.index ?? 0).padStart(2, '0');
+---
+
+<BaseLayout title={domain.title} description={domain.summary} theme="dark">
+  <Container>
+    <PageHeader eyebrow={`Engineering domain ${number}`} title={domain.title} lede={domain.summary}>
+      {domain.description && (
+        <p class="max-w-measure text-muted-foreground">{domain.description}</p>
+      )}
+    </PageHeader>
+  </Container>
+
+  {domain.capabilities.length > 0 && (
+    <Section id="capabilities" title="Capabilities">
+      <ul class="grid max-w-measure list-disc gap-2 pl-5 marker:text-primary">
+        {domain.capabilities.map((capability) => (
+          <li>{capability}</li>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  {primary.length > 0 && (
+    <Section id="work" title="Work in this domain">
+      <ul role="list" class="grid gap-6 md:grid-cols-2">
+        {primary.map((item) => (
+          <li class="grid">
+            <WorkCard item={item} />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  {secondary.length > 0 && (
+    <Section
+      id="related-work"
+      title="Related work"
+      lede="Work centred on another domain that also draws on this one."
+    >
+      <ul role="list" class="grid gap-6 md:grid-cols-2">
+        {secondary.map((item) => (
+          <li class="grid">
+            <WorkCard item={item} domainTitle={domainTitle.get(item.primaryDomainSlug)} />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  {related.length > 0 && (
+    <Section id="related-domains" title="Related domains">
+      <ul role="list" class="flex flex-wrap gap-3">
+        {related.map((other) => (
+          <li>
+            <ButtonLink href={other.href} variant="outline">
+              {other.title}
+            </ButtonLink>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  <Container class="pt-12 pb-section">
+    <ButtonLink href="/atlas/" variant="ghost">
+      <ArrowLeft aria-hidden="true" data-icon="inline-start" />
+      Back to the atlas
+    </ButtonLink>
+  </Container>
+</BaseLayout>

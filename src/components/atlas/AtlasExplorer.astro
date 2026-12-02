@@ -1,0 +1,240 @@
+---
+/**
+ * The interactive part of the atlas page: the map (medium screens up), a
+ * compact domain selector (small screens), and a panel showing the selected
+ * domain's projects, connections, and a link to its page.
+ *
+ * Selection is progressive enhancement. Every selectable element is a link to
+ * the domain's card (`#domain-<slug>`), so without JavaScript it jumps there.
+ * The script below turns those links into selection:
+ * - click, Enter, or Space selects a domain;
+ * - clicking empty map space, "Clear selection", or Escape clears it;
+ * - the selection is mirrored to the map (highlight rules keyed on
+ *   `data-selected`), the selector, the panel, the domain's card, and the URL
+ *   fragment, so a selected domain can be shared or restored on reload.
+ */
+import { ArrowRight } from 'lucide-react';
+import AtlasMap from './AtlasMap.astro';
+import ButtonLink from '@/components/shared/ButtonLink.astro';
+import { buttonVariants } from '@/components/ui/button';
+import {
+  atlasStats,
+  describeWorkCounts,
+  domainAnchor,
+  nodeNumber,
+  type AtlasGraph,
+} from '@/lib/atlas/graph';
+import { cn } from '@/lib/utils';
+
+export interface Props {
+  graph: AtlasGraph;
+}
+
+const { graph } = Astro.props;
+const titleOf = new Map(graph.nodes.map((node) => [node.slug, node.title]));
+const join = (titles: readonly string[]): string =>
+  new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(titles);
+
+/** For each domain: the domains it shares projects with, and through which. */
+const connections = (slug: string): { title: string; through: string }[] =>
+  graph.edges
+    .filter((edge) => edge.source === slug || edge.target === slug)
+    .map((edge) => ({
+      title: titleOf.get(edge.source === slug ? edge.target : edge.source) ?? '',
+      through: join(edge.projects.map((p) => p.title)),
+    }));
+
+// Overview for the initial, neutral state.
+const overview = atlasStats(graph);
+
+const headingClass = 'mt-5 font-mono text-xs tracking-wide text-muted-foreground uppercase';
+const listClass = 'mt-2 grid list-disc gap-1 pl-5 marker:text-primary';
+---
+
+<div data-atlas-explorer class="grid gap-8 lg:grid-cols-12 lg:items-start">
+  <div class="hidden md:block lg:col-span-8">
+    <AtlasMap graph={graph} id="atlas-map" mode="explore" />
+    <p class="mt-4 max-w-measure text-sm text-muted-foreground">
+      Lines join domains that share projects; thicker lines share more. Select a domain to see its
+      projects.
+    </p>
+  </div>
+
+  <nav aria-label="Choose a domain" class="-mx-gutter overflow-x-auto px-gutter pb-2 md:hidden">
+    <ul role="list" class="flex w-max gap-2">
+      {graph.nodes.map((node) => (
+        <li>
+          <a
+            href={`#${domainAnchor(node.slug)}`}
+            data-select={node.slug}
+            class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-sm text-foreground aria-[current=true]:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground"
+          >
+            <span class="font-mono text-xs opacity-80">{nodeNumber(node)}</span>
+            {node.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div
+    aria-live="polite"
+    class="lg:sticky lg:top-24 lg:col-span-4 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto"
+  >
+    <div data-panel="" class="rounded-xl border border-dashed border-border p-6">
+      <dl class="grid gap-5">
+        {overview.map(({ value, label, definition }) => (
+          <div class="grid grid-cols-[4.5rem_1fr] grid-rows-[auto_auto] gap-x-3 gap-y-0.5">
+            <dt class="col-start-2 row-start-1 self-end leading-snug font-medium text-foreground">
+              {label}
+            </dt>
+            {/* Centred against the label and definition together. */}
+            <dd class="col-start-1 row-span-2 row-start-1 self-center font-heading text-3xl leading-none font-semibold tabular-nums">
+              {value}
+            </dd>
+            <dd class="col-start-2 row-start-2 self-start text-sm leading-snug text-muted-foreground">
+              {definition}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="mt-5 text-muted-foreground">
+        Select a domain to see its projects and the domains it shares them with, or browse every
+        domain below.
+      </p>
+    </div>
+    {graph.nodes.map((node) => {
+      const counts = describeWorkCounts(node);
+      const shared = connections(node.slug);
+      return (
+        <section
+          data-panel={node.slug}
+          hidden
+          aria-labelledby={`panel-${node.slug}-title`}
+          class="rounded-xl border border-border bg-card p-6"
+        >
+          <p class="font-mono text-xs tracking-wide text-primary uppercase">
+            Domain {nodeNumber(node)} · Selected
+          </p>
+          <h3 id={`panel-${node.slug}-title`} class="mt-2 text-2xl font-semibold">
+            {node.title}
+          </h3>
+          <p class="mt-1 font-mono text-sm text-muted-foreground">
+            {counts || 'No published projects yet'}
+          </p>
+          {node.primaryWork.length > 0 && (
+            <>
+              <h4 class={headingClass}>Projects</h4>
+              <ul class={listClass}>
+                {node.primaryWork.map((project) => (
+                  <li>{project.title}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {node.secondaryWork.length > 0 && (
+            <>
+              <h4 class={headingClass}>Also draws on this domain</h4>
+              <ul class={cn(listClass, 'text-muted-foreground')}>
+                {node.secondaryWork.map((project) => (
+                  <li>{project.title}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {shared.length > 0 && (
+            <>
+              <h4 class={headingClass}>Connected domains</h4>
+              <ul class={cn(listClass, 'text-muted-foreground')}>
+                {shared.map(({ title, through }) => (
+                  <li>
+                    <span class="text-foreground">{title}</span>
+                    {through && <> through {through}</>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <div class="mt-6 flex flex-wrap gap-3">
+            <ButtonLink href={node.href}>
+              Explore domain
+              <ArrowRight aria-hidden="true" data-icon="inline-end" />
+            </ButtonLink>
+            <button type="button" data-clear class={buttonVariants({ variant: 'ghost' })}>
+              Clear selection
+            </button>
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-atlas-explorer]');
+  if (root) initExplorer(root);
+
+  function initExplorer(explorer: HTMLElement): void {
+    const map = explorer.querySelector<HTMLElement>('[data-atlas-map]');
+    const panels = [...explorer.querySelectorAll<HTMLElement>('[data-panel]')];
+    const selectable = [...explorer.querySelectorAll<Element>('[data-select]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-domain-card]')];
+    const slugs = new Set(panels.map((panel) => panel.dataset.panel).filter(Boolean));
+    const ANCHOR_PREFIX = '#domain-';
+
+    const select = (slug: string | null): void => {
+      const current = slug !== null && slugs.has(slug) ? slug : null;
+      if (map) {
+        if (current) map.dataset.selected = current;
+        else delete map.dataset.selected;
+      }
+      for (const element of selectable) {
+        if (element.getAttribute('data-select') === current) {
+          element.setAttribute('aria-current', 'true');
+        } else {
+          element.removeAttribute('aria-current');
+        }
+      }
+      for (const panel of panels) panel.hidden = panel.dataset.panel !== (current ?? '');
+      for (const card of cards)
+        card.toggleAttribute('data-selected', card.dataset.domainCard === current);
+      const url = current ? `${ANCHOR_PREFIX}${current}` : location.pathname + location.search;
+      history.replaceState(history.state, '', url);
+    };
+
+    const selectableFrom = (target: EventTarget | null): Element | null =>
+      target instanceof Element ? target.closest('[data-select]') : null;
+
+    explorer.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const choice = selectableFrom(target);
+      if (choice) {
+        event.preventDefault();
+        select(choice.getAttribute('data-select'));
+      } else if (target?.closest('[data-clear], [data-map-background]')) {
+        select(null);
+      }
+    });
+
+    explorer.addEventListener('keydown', (event) => {
+      const choice = selectableFrom(event.target);
+      if (event.key === ' ' && choice) {
+        // Links don't activate on Space by default; selection controls should.
+        event.preventDefault();
+        select(choice.getAttribute('data-select'));
+      } else if (event.key === 'Escape' && map?.dataset.selected) {
+        select(null);
+      }
+    });
+
+    // Restore a shared or reloaded selection, and follow in-page links and
+    // Back/Forward to another domain's anchor.
+    const selectFromHash = (): void => {
+      if (location.hash.startsWith(ANCHOR_PREFIX)) {
+        select(decodeURIComponent(location.hash.slice(ANCHOR_PREFIX.length)));
+      }
+    };
+    selectFromHash();
+    window.addEventListener('hashchange', selectFromHash);
+  }
+</script>

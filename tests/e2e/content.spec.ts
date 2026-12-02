@@ -32,6 +32,8 @@ test.describe('with fixture content', () => {
     expect(await headingTexts(page, '#atlas h3')).toEqual([
       'Fixture Domain Alpha',
       'Fixture Domain Beta',
+      'Fixture Domain Delta',
+      'Fixture Domain Epsilon',
     ]);
     await expect(atlas.getByRole('link', { name: 'Open the full atlas' })).toHaveAttribute(
       'href',

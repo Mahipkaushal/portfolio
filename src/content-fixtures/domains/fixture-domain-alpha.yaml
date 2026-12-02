@@ -5,7 +5,6 @@ description: >-
   A longer placeholder description for testing domain pages, line lengths,
   and wrapping. It describes nothing real.
 order: 1
-related: [fixture-domain-beta]
 capabilities:
   - Fixture capability one
   - Fixture capability two

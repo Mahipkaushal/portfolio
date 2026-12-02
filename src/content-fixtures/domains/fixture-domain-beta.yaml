@@ -2,7 +2,6 @@
 title: Fixture Domain Beta
 summary: Second placeholder domain, related to Alpha. Not real content.
 order: 2
-related: [fixture-domain-alpha]
 capabilities:
   - Fixture capability three
 status: published

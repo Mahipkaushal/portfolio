@@ -16,6 +16,7 @@ to their replacement.
 | [0008](0008-content-model-and-integrity-gate.md)             | Content model, fixtures, and build-time integrity gate            | Accepted                  |
 | [0009](0009-profile-content-and-fixture-browser-tests.md)    | Profile content, empty states, and fixture browser tests          | Accepted                  |
 | [0010](0010-evidence-based-work-model-and-private-drafts.md) | Evidence-based work model and private drafts                      | Accepted                  |
+| [0011](0011-atlas-relationships-layout-and-interaction.md)   | Atlas relationships, layout, interaction, and domain pages        | Accepted                  |
 
 ## Template
 

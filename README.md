@@ -12,8 +12,8 @@ UI is styled with [Tailwind CSS](https://tailwindcss.com/) and
 components render to static HTML unless a page needs them to be interactive. See
 [ADR 0007](docs/adr/0007-utility-first-styling-stack.md).
 
-> **Status:** in development. The homepage, About, Experience, and Contact pages are built and
-> render from content data; Work, Atlas, and Lab are placeholders. Portfolio content is added
+> **Status:** in development. The homepage, Engineering Atlas, domain pages, About, Experience,
+> and Contact pages are built and render from content data; Work and Lab are placeholders. Portfolio content is added
 > from the owner's evidence document: drafts are reviewed privately (`npm run dev:drafts`) and
 > committed only once approved. Run `npm run dev:fixtures` to see the pages with sample data.
 
@@ -75,7 +75,7 @@ docs/adr/               Architecture decision records
 public/                 Files served as-is (favicon)
 scripts/                Build-time checks (contrast, build output) and the Windows build fix
 src/components/ui/      shadcn/ui components (generated, then owned and edited here)
-src/components/         Our components, grouped by feature (home/, experience/, shared/, ...)
+src/components/         Our components, grouped by feature (home/, atlas/, work/, shared/, ...)
 src/config/site.ts      Site name, primary navigation, approved contact links
 src/content/            Real portfolio content (YAML, Markdown/MDX); see docs/content-guide.md
 src/content-drafts/     Private, unapproved drafts (git-ignored); previewed with dev:drafts
@@ -84,6 +84,7 @@ src/content.config.ts   Content collection schemas
 src/dev/                Dev-only pages (component catalogue); never built
 src/layouts/            Page layouts (BaseLayout, EditorialLayout)
 src/lib/content/        Content provider, types, field schemas, integrity rules
+src/lib/atlas/          Atlas graph, deterministic layout, and highlight CSS (pure functions)
 src/lib/                Other helpers (`cn` in utils.ts, navigation, display formatting)
 src/middleware.ts       Build-time content integrity gate
 src/pages/              Routes (file-based routing)

@@ -9,7 +9,7 @@
  * because each has its own bespoke structure.
  */
 import Container from '@/components/shared/Container.astro';
-import Eyebrow from '@/components/shared/Eyebrow.astro';
+import PageHeader from '@/components/shared/PageHeader.astro';
 import BaseLayout from './BaseLayout.astro';
 
 export interface Props {
@@ -27,11 +27,7 @@ const { title, description, eyebrow, lede, noindex, prose = true } = Astro.props
 
 <BaseLayout title={title} description={description} theme="light" noindex={noindex}>
   <Container size="narrow">
-    <header class="grid gap-4 pt-section pb-12">
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h1 class="text-4xl font-bold">{title}</h1>
-      {lede && <p class="max-w-measure-narrow text-xl text-muted-foreground">{lede}</p>}
-    </header>
+    <PageHeader title={title} eyebrow={eyebrow} lede={lede} />
     {prose ? (
       <div class="prose max-w-measure prose-lg">
         <slot />
