@@ -1,0 +1,14 @@
+# FIXTURE: sample data, not real content. Current role (no end date).
+role: Fixture Role (current)
+organisation: Example Organisation (fixture)
+period:
+  start: 2022-01
+location: Example City
+arrangement: remote
+summary: Placeholder summary of a current role. Not real content.
+highlights:
+  - Placeholder highlight one
+  - Placeholder highlight two
+technologies: [Fixture Tech A]
+status: published
+fixture: true

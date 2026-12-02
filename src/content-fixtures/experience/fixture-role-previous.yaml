@@ -1,0 +1,10 @@
+# FIXTURE: sample data, not real content.
+role: Fixture Role (previous)
+organisation: Another Example Organisation (fixture)
+period:
+  start: 2018-06
+  end: 2021-12
+arrangement: hybrid
+technologies: [Fixture Tech B]
+status: published
+fixture: true

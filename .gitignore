@@ -23,6 +23,7 @@ web_modules/
 # Build output & framework caches (Astro / Vite)
 # ===========================================
 dist/
+dist-fixtures/
 build/
 out/
 .astro/

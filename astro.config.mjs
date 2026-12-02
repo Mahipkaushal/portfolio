@@ -1,4 +1,5 @@
 // @ts-check
+import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
@@ -52,10 +53,11 @@ export default defineConfig({
     format: 'directory',
   },
 
+  // MDX: long-form case studies (src/content/case-studies).
   // React renders shadcn/Radix components. Without a `client:*` directive they
   // are rendered to static HTML at build time and ship no JavaScript; hydrate
   // only genuinely interactive components (see ADR 0007).
-  integrations: [react(), devComponentCatalogue()],
+  integrations: [mdx(), react(), devComponentCatalogue()],
 
   vite: {
     plugins: [tailwindcss()],

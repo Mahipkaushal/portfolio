@@ -8,7 +8,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['dist/', '.astro/', 'node_modules/', 'docs/internal/']),
+  globalIgnores(['dist/', 'dist-fixtures/', '.astro/', 'node_modules/', 'docs/internal/']),
 
   js.configs.recommended,
 

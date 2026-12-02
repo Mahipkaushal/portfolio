@@ -29,6 +29,8 @@ deliberately rather than bumped blindly.
 | shadcn/ui CLI            | 4.x                           | `components.json` uses the `radix-nova` style and Lucide icons. Generated components live in `src/components/ui/`. The `shadcn` package is a dependency because `global.css` imports `shadcn/tailwind.css`, which provides keyframes and `data-*` variants.      |
 | `cn`                     | 0.5.x                         | Class-name merging, published by shadcn as a replacement for `clsx` + `tailwind-merge`. No dependencies and no install scripts.                                                                                                                                  |
 | React lint rules         | `eslint-plugin-react-hooks` 7 | **Not `eslint-plugin-react`**, which supports ESLint up to 9.7 only.                                                                                                                                                                                             |
+| `@astrojs/mdx`           | 8.x                           | MDX for case studies (ADR 0008).                                                                                                                                                                                                                                 |
+| Vitest                   | 5.x                           | Unit tests for pure modules (content provider, integrity rules, helpers). Modules importing `astro:*` are covered by the build and browser tests instead.                                                                                                        |
 
 ### Local Windows builds
 

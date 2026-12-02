@@ -13,6 +13,7 @@ to their replacement.
 | [0005](0005-toolchain-versions.md)                        | Toolchain versions and deviations from latest                     | Accepted                  |
 | [0006](0006-design-tokens-themes-and-navigation.md)       | Design tokens, page themes, fonts, and no-JS navigation           | Partly superseded by 0007 |
 | [0007](0007-utility-first-styling-stack.md)               | Utility-first styling: Tailwind, shadcn/ui, Radix, Motion, Lucide | Accepted                  |
+| [0008](0008-content-model-and-integrity-gate.md)          | Content model, fixtures, and build-time integrity gate            | Accepted                  |
 
 ## Template
 
