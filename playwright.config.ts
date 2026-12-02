@@ -5,17 +5,19 @@ const isCI = Boolean(process.env.CI);
 /**
  * End-to-end tests run against production builds served by `astro preview`:
  *
- * - `dist/` (real content) on port 4321: what would be deployed.
- * - `dist-fixtures/` (sample content) on port 4322: exercises content-driven
+ * - `dist/` (real content) on port 4401: what would be deployed.
+ * - `dist-fixtures/` (sample content) on port 4402: exercises content-driven
  *   sections that real content does not fill yet. Never deployed.
  *
  * Build both first: `npm run build && npm run build:fixtures` (`npm run verify`
  * does both). Each build is tested at the four viewport widths from the plan.
  * Tests read `project.metadata.content` (see tests/e2e/content-source.ts).
  */
+// Not 4321: that is the dev server's port, and a running dev server would be
+// reused (`reuseExistingServer`) instead of serving the production build.
 const SERVERS = {
-  content: { port: 4321, outDir: 'dist' },
-  fixtures: { port: 4322, outDir: 'dist-fixtures' },
+  content: { port: 4401, outDir: 'dist' },
+  fixtures: { port: 4402, outDir: 'dist-fixtures' },
 } as const;
 
 const VIEWPORTS: Project[] = [
