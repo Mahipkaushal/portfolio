@@ -1,0 +1,28 @@
+---
+/** Closing call to action: email directly, or see every contact route. */
+import { Mail } from 'lucide-react';
+import ButtonLink from '@/components/shared/ButtonLink.astro';
+import Section from '@/components/shared/Section.astro';
+import { CONTACT_LINKS } from '@/config/site';
+
+const email = CONTACT_LINKS.find((link) => link.kind === 'email');
+---
+
+<Section
+  id="contact"
+  eyebrow="Contact"
+  title="Get in touch"
+  lede="Email, or connect through a professional profile."
+>
+  <div class="flex flex-wrap gap-3">
+    {email && (
+      <ButtonLink href={email.href}>
+        <Mail aria-hidden="true" data-icon="inline-start" />
+        Send an email
+      </ButtonLink>
+    )}
+    <ButtonLink href="/contact/" variant="outline">
+      All contact options
+    </ButtonLink>
+  </div>
+</Section>

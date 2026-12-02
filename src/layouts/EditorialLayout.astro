@@ -2,7 +2,8 @@
 /**
  * Light editorial layout for long-form pages: case studies, experience, about.
  * Adds a page header (eyebrow, title, lede) and a readable-width `prose` column
- * (@tailwindcss/typography, themed with our tokens in global.css).
+ * (@tailwindcss/typography, themed with our tokens in global.css). Pass
+ * `prose={false}` for structured content that styles itself (e.g. a timeline).
  *
  * Dark pages (homepage, atlas, lab) use BaseLayout directly with theme="dark",
  * because each has its own bespoke structure.
@@ -17,9 +18,11 @@ export interface Props {
   eyebrow?: string | undefined;
   lede?: string | undefined;
   noindex?: boolean | undefined;
+  /** Apply long-form typography to the body. Default true. */
+  prose?: boolean | undefined;
 }
 
-const { title, description, eyebrow, lede, noindex } = Astro.props;
+const { title, description, eyebrow, lede, noindex, prose = true } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description} theme="light" noindex={noindex}>
@@ -29,8 +32,12 @@ const { title, description, eyebrow, lede, noindex } = Astro.props;
       <h1 class="text-4xl font-bold">{title}</h1>
       {lede && <p class="max-w-measure-narrow text-xl text-muted-foreground">{lede}</p>}
     </header>
-    <div class="prose max-w-measure prose-lg">
+    {prose ? (
+      <div class="prose max-w-measure prose-lg">
+        <slot />
+      </div>
+    ) : (
       <slot />
-    </div>
+    )}
   </Container>
 </BaseLayout>

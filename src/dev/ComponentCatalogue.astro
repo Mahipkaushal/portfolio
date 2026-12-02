@@ -10,8 +10,11 @@ import { ArrowRight } from 'lucide-react';
 import ButtonLink from '@/components/shared/ButtonLink.astro';
 import Container from '@/components/shared/Container.astro';
 import { ContentCard } from '@/components/shared/ContentCard';
+import EmptyState from '@/components/shared/EmptyState.astro';
 import Eyebrow from '@/components/shared/Eyebrow.astro';
+import PeriodRange from '@/components/shared/PeriodRange.astro';
 import SectionHeading from '@/components/shared/SectionHeading.astro';
+import TechList from '@/components/shared/TechList.astro';
 import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -156,6 +159,19 @@ const groupTitle =
             <p>A card without a link: no hover lift, no focus stop.</p>
           </ContentCard>
         </div>
+
+        <h3 class={groupTitle}>Metadata</h3>
+        <div class="grid gap-4">
+          <p class="font-mono text-sm text-muted-foreground">
+            <PeriodRange period={{ start: '2020-01', end: '2021-06' }} />
+            <span aria-hidden="true"> · </span>
+            <PeriodRange period={{ start: '2022-03' }} />
+          </p>
+          <TechList technologies={['Sample tech A', 'Sample tech B', 'Sample tech C']} />
+        </div>
+
+        <h3 class={groupTitle}>Empty state</h3>
+        <EmptyState>Shown where content has not been published yet.</EmptyState>
 
         <h3 class={groupTitle}>Prose</h3>
         <div class="prose max-w-measure prose-lg">

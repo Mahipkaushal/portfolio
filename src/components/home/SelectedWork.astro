@@ -1,0 +1,49 @@
+---
+/**
+ * Featured work items, in `featuredOrder`. Every detail comes from content
+ * data. Cards link to their work pages once those exist (Milestone 5).
+ */
+import ButtonLink from '@/components/shared/ButtonLink.astro';
+import { ContentCard } from '@/components/shared/ContentCard';
+import PeriodRange from '@/components/shared/PeriodRange.astro';
+import Section from '@/components/shared/Section.astro';
+import TechList from '@/components/shared/TechList.astro';
+import type { WorkItem } from '@/lib/content';
+import { OWNERSHIP_LABELS } from '@/lib/format';
+
+export interface Props {
+  items: readonly WorkItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<Section id="work" eyebrow="Work" title="Selected work">
+  <ul role="list" class="grid gap-6 md:grid-cols-2">
+    {items.map((item) => (
+      <li class="grid">
+        <ContentCard title={item.title}>
+          <span slot="meta">
+            {OWNERSHIP_LABELS[item.ownership]}
+            {item.period && (
+              <>
+                <span aria-hidden="true"> · </span>
+                <PeriodRange period={item.period} />
+              </>
+            )}
+          </span>
+          {item.organisation && <p class="mb-2 text-foreground">{item.organisation}</p>}
+          <p>{item.summary}</p>
+          {item.technologies.length > 0 && (
+            <TechList slot="footer" technologies={item.technologies} />
+          )}
+        </ContentCard>
+      </li>
+    ))}
+  </ul>
+  <div class="mt-10">
+    <ButtonLink href="/work/" variant="outline">
+      All work
+    </ButtonLink>
+  </div>
+</Section>

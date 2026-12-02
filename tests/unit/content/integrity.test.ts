@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { validateContent, type ContentIssue } from '@/lib/content/integrity';
 import type { ContentSource } from '@/lib/content/source';
 import type { ContentSnapshot } from '@/lib/content/types';
-import { caseStudy, domain, experience, snapshot, workItem } from './builders';
+import { caseStudy, domain, experience, profile, snapshot, workItem } from './builders';
 
 function issues(data: ContentSnapshot, contentSource: ContentSource = 'content'): string[] {
   return validateContent(data, { contentSource }).map(
@@ -22,6 +22,24 @@ describe('validateContent', () => {
       experience: [experience({ slug: 'role', technologies: ['TypeScript'] })],
     });
     expect(issues(data)).toEqual([]);
+  });
+
+  describe('profile', () => {
+    it('allows at most one profile entry', () => {
+      const result = issues(
+        snapshot({ profile: [profile({ slug: 'profile' }), profile({ slug: 'profile-two' })] }),
+      );
+      expect(result).toEqual([
+        'profile/profile-two: only one profile entry is allowed; "profile" already exists.',
+      ]);
+    });
+
+    it('applies fixture isolation to the profile', () => {
+      const result = issues(snapshot({ profile: [profile({ slug: 'profile', fixture: true })] }));
+      expect(result).toEqual([
+        'profile/profile: fixture entries must live in src/content-fixtures/.',
+      ]);
+    });
   });
 
   describe('slugs', () => {

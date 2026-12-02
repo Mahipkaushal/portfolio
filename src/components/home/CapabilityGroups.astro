@@ -1,0 +1,30 @@
+---
+/**
+ * Capabilities grouped by engineering domain. Statements come verbatim from
+ * each domain's approved `capabilities`; there are no ratings or keyword
+ * lists. Domains without capabilities are left out.
+ */
+import Section from '@/components/shared/Section.astro';
+import type { Domain } from '@/lib/content';
+
+export interface Props {
+  domains: readonly Domain[];
+}
+
+const groups = Astro.props.domains.filter((d) => d.capabilities.length > 0);
+---
+
+<Section id="capabilities" eyebrow="Capabilities" title="Capabilities by domain">
+  <div class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    {groups.map((domain) => (
+      <div class="grid content-start gap-3">
+        <h3 class="text-xl font-semibold">{domain.title}</h3>
+        <ul class="grid list-disc gap-2 pl-5 text-muted-foreground marker:text-primary">
+          {domain.capabilities.map((capability) => (
+            <li>{capability}</li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</Section>

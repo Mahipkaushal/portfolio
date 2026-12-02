@@ -14,6 +14,7 @@ to their replacement.
 | [0006](0006-design-tokens-themes-and-navigation.md)       | Design tokens, page themes, fonts, and no-JS navigation           | Partly superseded by 0007 |
 | [0007](0007-utility-first-styling-stack.md)               | Utility-first styling: Tailwind, shadcn/ui, Radix, Motion, Lucide | Accepted                  |
 | [0008](0008-content-model-and-integrity-gate.md)          | Content model, fixtures, and build-time integrity gate            | Accepted                  |
+| [0009](0009-profile-content-and-fixture-browser-tests.md) | Profile content, empty states, and fixture browser tests          | Accepted                  |
 
 ## Template
 

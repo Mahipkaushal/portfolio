@@ -7,8 +7,23 @@ import type {
   ContentSnapshot,
   Domain,
   ExperienceEntry,
+  Profile,
   WorkItem,
 } from '@/lib/content/types';
+
+const notRendered = () =>
+  Promise.reject(new Error('Markdown bodies are not rendered in unit tests.'));
+
+export function profile(overrides: Partial<Profile> & { slug: string }): Profile {
+  return {
+    status: 'published',
+    fixture: false,
+    headline: 'Headline.',
+    summary: 'Summary.',
+    render: notRendered,
+    ...overrides,
+  };
+}
 
 export function domain(overrides: Partial<Domain> & { slug: string }): Domain {
   return {
@@ -47,7 +62,7 @@ export function caseStudy(
     title: `Case study ${overrides.slug}`,
     summary: 'Summary.',
     toc: true,
-    render: () => Promise.reject(new Error('Case studies are not rendered in unit tests.')),
+    render: notRendered,
     ...overrides,
   };
 }
@@ -69,6 +84,7 @@ export function experience(
 
 export function snapshot(parts: Partial<ContentSnapshot> = {}): ContentSnapshot {
   return {
+    profile: [],
     domains: [domain({ slug: 'd-one' })],
     work: [],
     caseStudies: [],

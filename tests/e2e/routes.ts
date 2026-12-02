@@ -4,18 +4,18 @@
 export interface RouteExpectation {
   path: string;
   theme: 'dark' | 'light';
-  /** Placeholder pages must not be indexed. */
-  noindex: boolean;
+  /** A "coming soon" page for a later milestone; must not be indexed. */
+  placeholder: boolean;
 }
 
 export const ROUTES: readonly RouteExpectation[] = [
-  { path: '/', theme: 'dark', noindex: true },
-  { path: '/work/', theme: 'light', noindex: true },
-  { path: '/atlas/', theme: 'dark', noindex: true },
-  { path: '/experience/', theme: 'light', noindex: true },
-  { path: '/lab/', theme: 'dark', noindex: true },
-  { path: '/about/', theme: 'light', noindex: true },
-  { path: '/contact/', theme: 'dark', noindex: true },
+  { path: '/', theme: 'dark', placeholder: false },
+  { path: '/work/', theme: 'light', placeholder: true },
+  { path: '/atlas/', theme: 'dark', placeholder: true },
+  { path: '/experience/', theme: 'light', placeholder: false },
+  { path: '/lab/', theme: 'dark', placeholder: true },
+  { path: '/about/', theme: 'light', placeholder: false },
+  { path: '/contact/', theme: 'dark', placeholder: false },
 ];
 
 export const SITE_ORIGIN = 'https://mahipkaushal.com';

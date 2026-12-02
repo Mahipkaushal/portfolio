@@ -12,7 +12,7 @@ import { SLUG_PATTERN } from './fields';
 import type { ContentSource } from './source';
 import type { ContentSnapshot, PublicationStatus } from './types';
 
-export type CollectionName = 'domains' | 'work' | 'caseStudies' | 'experience';
+export type CollectionName = 'profile' | 'domains' | 'work' | 'caseStudies' | 'experience';
 
 export interface ContentIssue {
   collection: CollectionName;
@@ -49,6 +49,7 @@ export function validateContent(
   };
 
   const collections: [CollectionName, readonly Entry[]][] = [
+    ['profile', snapshot.profile],
     ['domains', snapshot.domains],
     ['work', snapshot.work],
     ['caseStudies', snapshot.caseStudies],
@@ -77,6 +78,15 @@ export function validateContent(
         );
       }
     }
+  }
+
+  // ---- Profile: a single entry ----
+  for (const extra of snapshot.profile.slice(1)) {
+    report(
+      'profile',
+      extra.slug,
+      `only one profile entry is allowed; "${snapshot.profile[0]?.slug ?? ''}" already exists.`,
+    );
   }
 
   // ---- References ----

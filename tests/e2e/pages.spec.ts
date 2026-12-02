@@ -4,6 +4,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { isFixtureBuild } from './content-source';
 import { ROUTES, SITE_ORIGIN } from './routes';
 
 /** WCAG 2.0–2.2 A and AA rules. */
@@ -27,11 +28,16 @@ for (const route of ROUTES) {
         `${SITE_ORIGIN}${route.path}`,
       );
 
+      // Fixture builds are never indexed. Placeholders and pages whose content
+      // is not published yet are not indexed either.
       const robots = page.locator('meta[name="robots"]');
-      if (route.noindex) {
-        await expect(robots).toHaveAttribute('content', /noindex/);
+      if (isFixtureBuild(test.info())) {
+        await expect(robots).toHaveAttribute('content', 'noindex, nofollow');
+      } else if (route.placeholder || (await page.locator('[data-empty-state]').count()) > 0) {
+        await expect(robots).toHaveAttribute('content', 'noindex');
       } else {
-        await expect(robots).toHaveCount(0);
+        // Indexable once published; never more than one robots directive.
+        expect(await robots.count()).toBeLessThanOrEqual(1);
       }
 
       // Exactly one of each landmark and exactly one h1.

@@ -33,7 +33,10 @@ A change is not done just because it looks right in the dev server. Before revie
 - `npm run verify` passes: format check, lint, contrast check, type-check, build, and the
   build-output check.
 - `npm run test:e2e` passes: browser tests and axe accessibility checks at 360, 768, 1280, and
-  1920 px. New routes are added to `tests/e2e/routes.ts`.
+  1920 px, against both the real build and the fixture build (`npm run verify` produces both).
+  New routes are added to `tests/e2e/routes.ts`; new content-driven sections get a check in
+  `tests/e2e/content.spec.ts`.
+- Pages whose content is not published yet show `EmptyState` and pass `noindex` to the layout.
 - No `any`, unexplained type assertions, or suppressed lint or type errors. Use `unknown` at
   untrusted boundaries and narrow it.
 - New behaviour is usable by keyboard, has visible focus states, and works without JavaScript

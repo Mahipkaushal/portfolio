@@ -27,6 +27,21 @@ import { CONTENT_ROOTS, resolveContentSource } from '@/lib/content/source';
 const root = CONTENT_ROOTS[resolveContentSource(import.meta.env.MODE)];
 const dataLoader = (collection: string) =>
   glob({ pattern: '*.{yaml,yml}', base: `${root}/${collection}` });
+const markdownLoader = (collection: string) =>
+  glob({ pattern: '*.{md,mdx}', base: `${root}/${collection}` });
+
+/**
+ * The owner's profile: a single Markdown/MDX entry. Frontmatter holds the
+ * homepage positioning statement and summary; the body is the About page.
+ */
+const profile = defineCollection({
+  loader: markdownLoader('profile'),
+  schema: z.strictObject({
+    headline: nonEmptyText,
+    summary: summaryText,
+    ...entryMeta,
+  }),
+});
 
 /** Engineering domains: the nodes of the Engineering Atlas. */
 const domains = defineCollection({
@@ -65,7 +80,7 @@ const work = defineCollection({
 
 /** Long-form case studies (Markdown or MDX), one per work item at most. */
 const caseStudies = defineCollection({
-  loader: glob({ pattern: '*.{md,mdx}', base: `${root}/case-studies` }),
+  loader: markdownLoader('case-studies'),
   schema: z.strictObject({
     title: nonEmptyText,
     summary: summaryText,
@@ -92,4 +107,4 @@ const experience = defineCollection({
   }),
 });
 
-export const collections = { domains, work, caseStudies, experience };
+export const collections = { profile, domains, work, caseStudies, experience };

@@ -1,0 +1,35 @@
+---
+/**
+ * A page section: a <section> landmark labelled by its heading, with standard
+ * vertical rhythm, a container, and a SectionHeading. Content goes in the slot.
+ */
+import { cn } from '@/lib/utils';
+import Container from './Container.astro';
+import SectionHeading from './SectionHeading.astro';
+
+export interface Props {
+  /** Unique on the page. Also the fragment for in-page links (`/#id`). */
+  id: string;
+  title: string;
+  eyebrow?: string | undefined;
+  lede?: string | undefined;
+  size?: 'narrow' | 'content' | 'wide' | undefined;
+  /** Draw a rule above the section, separating it from the previous one. */
+  divided?: boolean | undefined;
+  class?: string | undefined;
+}
+
+const { id, title, eyebrow, lede, size, divided = true, class: className } = Astro.props;
+const headingId = `${id}-title`;
+---
+
+<section
+  id={id}
+  aria-labelledby={headingId}
+  class={cn('py-section', divided && 'border-t border-border', className)}
+>
+  <Container size={size}>
+    <SectionHeading id={headingId} title={title} eyebrow={eyebrow} lede={lede} />
+    <slot />
+  </Container>
+</section>

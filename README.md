@@ -12,8 +12,11 @@ UI is styled with [Tailwind CSS](https://tailwindcss.com/) and
 components render to static HTML unless a page needs them to be interactive. See
 [ADR 0007](docs/adr/0007-utility-first-styling-stack.md).
 
-> **Status:** foundation only. The site currently builds a single placeholder page. Portfolio
-> content is added later from a separately supplied, owner-approved content document.
+> **Status:** in development. The homepage, About, Experience, and Contact pages are built and
+> render from content data; Work, Atlas, and Lab are placeholders. Portfolio content is added
+> later from a separately supplied, owner-approved content document. Until then, pages show only
+> approved site details (name and contact links). Run `npm run dev:fixtures` to see the pages
+> with sample data.
 
 ## Prerequisites
 
@@ -36,23 +39,24 @@ exists only in the dev server and is never part of a production build.
 
 ## Scripts
 
-| Command                  | What it does                                                                  |
-| ------------------------ | ----------------------------------------------------------------------------- |
-| `npm run dev`            | Start the local dev server with hot reload.                                   |
-| `npm run dev:fixtures`   | Dev server using sample content from `src/content-fixtures/`.                 |
-| `npm run build`          | Type-check (`astro check`), then build the static site into `dist/`.          |
-| `npm run build:fixtures` | Build with sample content into `dist-fixtures/` (tests only; never deployed). |
-| `npm run preview`        | Serve the built `dist/` locally to test the production output.                |
-| `npm run check`          | Type-check `.astro` and TypeScript files only.                                |
-| `npm run check:contrast` | Check the colour tokens against WCAG 2.2 AA contrast ratios.                  |
-| `npm run lint`           | Run ESLint (TypeScript, Astro, and accessibility rules).                      |
-| `npm run lint:fix`       | Run ESLint and apply automatic fixes.                                         |
-| `npm run format`         | Format all files with Prettier.                                               |
-| `npm run format:check`   | Check formatting without writing changes.                                     |
-| `npm run verify:dist`    | Check `dist/`: fonts, internal links and assets resolve, no fixture content.  |
-| `npm run test:unit`      | Unit tests (Vitest): content provider, integrity rules, helpers.              |
-| `npm run test:e2e`       | Browser tests (Playwright + axe) against the built `dist/` at four widths.    |
-| `npm run verify`         | All static gates: format, lint, contrast, unit tests, build, `dist/` check.   |
+| Command                   | What it does                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`             | Start the local dev server with hot reload.                                    |
+| `npm run dev:fixtures`    | Dev server using sample content from `src/content-fixtures/`.                  |
+| `npm run build`           | Type-check (`astro check`), then build the static site into `dist/`.           |
+| `npm run build:fixtures`  | Build with sample content into `dist-fixtures/` (tests only; never deployed).  |
+| `npm run preview`         | Serve the built `dist/` locally to test the production output.                 |
+| `npm run check`           | Type-check `.astro` and TypeScript files only.                                 |
+| `npm run check:contrast`  | Check the colour tokens against WCAG 2.2 AA contrast ratios.                   |
+| `npm run lint`            | Run ESLint (TypeScript, Astro, and accessibility rules).                       |
+| `npm run lint:fix`        | Run ESLint and apply automatic fixes.                                          |
+| `npm run format`          | Format all files with Prettier.                                                |
+| `npm run format:check`    | Check formatting without writing changes.                                      |
+| `npm run verify:dist`     | Check `dist/`: fonts, internal links and assets resolve, no fixture content.   |
+| `npm run verify:fixtures` | Build with sample content and check `dist-fixtures/` (for browser tests).      |
+| `npm run test:unit`       | Unit tests (Vitest): content provider, integrity rules, helpers.               |
+| `npm run test:e2e`        | Browser tests (Playwright + axe) on `dist/` and `dist-fixtures/`, four widths. |
+| `npm run verify`          | All static gates, plus both builds and their output checks.                    |
 
 Before opening a pull request, run:
 
@@ -71,7 +75,7 @@ docs/adr/               Architecture decision records
 public/                 Files served as-is (favicon)
 scripts/                Build-time checks (contrast, build output) and the Windows build fix
 src/components/ui/      shadcn/ui components (generated, then owned and edited here)
-src/components/         Our components, grouped by feature (navigation/, shared/, ...)
+src/components/         Our components, grouped by feature (home/, experience/, shared/, ...)
 src/config/site.ts      Site name, primary navigation, approved contact links
 src/content/            Real portfolio content (YAML, Markdown/MDX); see docs/content-guide.md
 src/content-fixtures/   Sample content for development and tests only; never deployed
@@ -79,7 +83,7 @@ src/content.config.ts   Content collection schemas
 src/dev/                Dev-only pages (component catalogue); never built
 src/layouts/            Page layouts (BaseLayout, EditorialLayout)
 src/lib/content/        Content provider, types, field schemas, integrity rules
-src/lib/                Other helpers (`cn` in utils.ts, navigation)
+src/lib/                Other helpers (`cn` in utils.ts, navigation, display formatting)
 src/middleware.ts       Build-time content integrity gate
 src/pages/              Routes (file-based routing)
 src/styles/tokens.css   Theme colour tokens: the single source of truth for colour

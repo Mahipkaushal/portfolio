@@ -1,0 +1,47 @@
+---
+/**
+ * Homepage hero: name, positioning statement, summary, and the two primary
+ * routes into the site. Without a published profile it shows only the name,
+ * because the positioning copy must come from approved content.
+ */
+import { ArrowRight } from 'lucide-react';
+import ButtonLink from '@/components/shared/ButtonLink.astro';
+import Container from '@/components/shared/Container.astro';
+import Eyebrow from '@/components/shared/Eyebrow.astro';
+import { SITE_NAME } from '@/config/site';
+import type { Profile } from '@/lib/content';
+
+export interface Props {
+  profile: Profile | null;
+}
+
+const { profile } = Astro.props;
+---
+
+<section aria-labelledby="hero-title" class="pt-section pb-section">
+  <Container>
+    <div class="grid max-w-measure gap-6">
+      <Eyebrow>Engineering portfolio</Eyebrow>
+      <h1 id="hero-title" class="text-4xl font-bold">
+        {SITE_NAME}
+      </h1>
+      {profile && (
+        <>
+          <p class="font-heading text-2xl font-medium tracking-tight text-balance">
+            {profile.headline}
+          </p>
+          <p class="max-w-measure-narrow text-lg text-muted-foreground">{profile.summary}</p>
+        </>
+      )}
+      <div class="mt-2 flex flex-wrap gap-3">
+        <ButtonLink href="/atlas/">
+          Explore the atlas
+          <ArrowRight aria-hidden="true" data-icon="inline-end" />
+        </ButtonLink>
+        <ButtonLink href="/contact/" variant="outline">
+          Get in touch
+        </ButtonLink>
+      </div>
+    </div>
+  </Container>
+</section>

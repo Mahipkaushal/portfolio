@@ -14,6 +14,7 @@ import type {
   Domain,
   ExperienceEntry,
   PortfolioContentProvider,
+  Profile,
   WorkItem,
 } from './types';
 
@@ -68,6 +69,7 @@ export function sortExperience(entries: readonly ExperienceEntry[]): ExperienceE
 }
 
 interface VisibleContent {
+  profile: Profile | null;
   domains: Domain[];
   work: WorkItem[];
   featuredWork: WorkItem[];
@@ -94,6 +96,8 @@ export function prepareContent(
   );
 
   return {
+    // Integrity rules allow at most one profile entry.
+    profile: snapshot.profile.find(isVisible) ?? null,
     domains: sortDomains(snapshot.domains.filter(isVisible)),
     work,
     featuredWork: sortFeaturedWorkItems(work),
@@ -125,6 +129,7 @@ export function createContentProvider(
     entries.find((entry) => entry.slug === slug) ?? null;
 
   return {
+    getProfile: async () => (await content()).profile,
     getDomains: async () => (await content()).domains,
     getDomainBySlug: async (slug) => findBySlug((await content()).domains, slug),
     getWorkItems: async () => (await content()).work,

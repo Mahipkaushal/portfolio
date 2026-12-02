@@ -1,9 +1,23 @@
 ---
-// Placeholder until this page is built (see the implementation plan). Not indexed.
-import ComingSoon from '@/components/placeholder/ComingSoon.astro';
-import BaseLayout from '@/layouts/BaseLayout.astro';
+/**
+ * About: the professional profile and working approach, from the profile
+ * entry's Markdown body. Not indexed until a profile is published.
+ */
+import EmptyState from '@/components/shared/EmptyState.astro';
+import EditorialLayout from '@/layouts/EditorialLayout.astro';
+import { content } from '@/lib/content';
+
+const profile = await content.getProfile();
+const Body = profile ? (await profile.render()).Content : null;
 ---
 
-<BaseLayout title="About" theme="light" noindex>
-  <ComingSoon title="About" />
-</BaseLayout>
+<EditorialLayout
+  title="About"
+  eyebrow="Profile"
+  lede={profile?.headline}
+  description={profile?.summary}
+  noindex={profile === null}
+  prose={Body !== null}
+>
+  {Body ? <Body /> : <EmptyState>The profile will be published here.</EmptyState>}
+</EditorialLayout>

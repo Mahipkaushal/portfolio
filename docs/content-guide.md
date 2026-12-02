@@ -11,6 +11,7 @@ can change without touching UI code, and nothing inaccurate or unapproved can re
 
 | Folder                      | Format          | Collection    | What it holds                                 |
 | --------------------------- | --------------- | ------------- | --------------------------------------------- |
+| `src/content/profile/`      | Markdown or MDX | `profile`     | Homepage headline and summary; About page     |
 | `src/content/domains/`      | YAML            | `domains`     | Engineering domains (Engineering Atlas nodes) |
 | `src/content/work/`         | YAML            | `work`        | Work items (metadata)                         |
 | `src/content/case-studies/` | Markdown or MDX | `caseStudies` | Long-form case studies, one per work item     |
@@ -23,6 +24,19 @@ can change without touching UI code, and nothing inaccurate or unapproved can re
 - Dates use month precision: `YYYY-MM` (e.g. `2024-03`). Quote them if your editor complains.
 
 ## Fields
+
+### Profile (`src/content/profile/profile.mdx`)
+
+A single entry: the owner's positioning and professional profile. A second file fails the build.
+
+| Field      | Required | Notes                                                                        |
+| ---------- | -------- | ---------------------------------------------------------------------------- |
+| `headline` | yes      | Role and positioning statement, shown in the homepage hero.                  |
+| `summary`  | yes      | Concise professional summary, max 280 characters. Also the meta description. |
+| `status`   | no       | `draft` (default) or `published`.                                            |
+
+The body is the About page: background and working approach, starting at `##`. Until a profile is
+published, the homepage shows only the name and the About page is not indexed.
 
 ### Domain (`src/content/domains/<slug>.yaml`)
 
@@ -164,6 +178,9 @@ before real content exists.
 
 - `npm run dev:fixtures`: run the dev server with fixtures.
 - `npm run build:fixtures`: build with fixtures into `dist-fixtures/`, for tests only.
+- The browser tests run against both builds. Content-driven sections (homepage sections, the
+  experience timeline, the About body) are checked against the fixture build, so changing
+  fixtures can require updating `tests/e2e/content.spec.ts`.
 - Every fixture entry sets `fixture: true`. Fixture builds are marked in every page's `<head>`, and
   `npm run verify:dist` rejects them, so fixtures cannot be deployed.
 
@@ -175,6 +192,7 @@ Pages never read files or collections directly. They use the provider:
 ---
 import { content } from '@/lib/content';
 
+const profile = await content.getProfile(); // null until published
 const domains = await content.getDomains(); // sorted; drafts excluded in builds
 const item = await content.getWorkItemBySlug(Astro.params.slug); // null if not found
 ---
