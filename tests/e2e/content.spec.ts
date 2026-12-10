@@ -18,7 +18,9 @@ test.describe('with fixture content', () => {
     await page.goto('/');
 
     await expect(page.locator('h1')).toHaveText('Mahip Kaushal');
-    await expect(page.getByText('Explore my projects, experience, and engineering notes.')).toBeVisible();
+    await expect(
+      page.getByText('Explore my projects, experience, and engineering notes.'),
+    ).toBeVisible();
 
     const search = page.getByRole('search');
     await expect(search).toBeVisible();
