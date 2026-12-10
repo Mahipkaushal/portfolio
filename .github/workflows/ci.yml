@@ -39,19 +39,6 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Emit exact Prettier changes for the draft pages
-        run: |
-          npx prettier --write src/components/home/SearchHome.astro src/pages/search/index.astro
-
-      - name: Upload formatter output for source correction
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: prettier-output-${{ github.sha }}
-          path: |
-            src/components/home/SearchHome.astro
-            src/pages/search/index.astro
-          retention-days: 1
-
       - name: Check formatting
         run: npm run format:check
 
