@@ -8,6 +8,11 @@ import { CONTACT_LINKS, PRIMARY_NAV } from '../../src/config/site';
 /** Below this width the primary nav collapses into the "Menu" popover (48rem). */
 const MOBILE_NAV_MAX_WIDTH = 767;
 
+/** The homepage intentionally keeps only its four highest-priority links. */
+const HOME_NAV = PRIMARY_NAV.filter((item) =>
+  ['Work', 'Atlas', 'About', 'Contact'].includes(item.label),
+);
+
 function isMobileNav(page: Page): boolean {
   return (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) <= MOBILE_NAV_MAX_WIDTH;
 }
@@ -54,16 +59,20 @@ test.describe('primary navigation (wide viewports)', () => {
     test.skip(isMobileNav(page), 'Inline navigation is shown at 48rem and wider.');
   });
 
-  test('shows every link inline and hides the menu button', async ({ page }) => {
+  test('shows the compact homepage links inline and hides the menu button', async ({ page }) => {
     await page.goto('/');
     await expect(menuButton(page)).toBeHidden();
-    for (const item of PRIMARY_NAV) {
+    for (const item of HOME_NAV) {
       await expect(primaryNav(page).getByRole('link', { name: item.label })).toBeVisible();
     }
+    await expect(primaryNav(page).getByRole('link', { name: 'Experience' })).toHaveCount(0);
+    await expect(primaryNav(page).getByRole('link', { name: 'Lab' })).toHaveCount(0);
   });
 
-  test('navigates to each section and marks it as the current page', async ({ page }) => {
-    await page.goto('/');
+  test('interior pages retain every navigation link and mark the current page', async ({
+    page,
+  }) => {
+    await page.goto('/about/');
     for (const item of PRIMARY_NAV) {
       const link = primaryNav(page).getByRole('link', { name: item.label });
       await link.click();
@@ -90,7 +99,7 @@ test.describe('primary navigation (mobile menu)', () => {
 
   test('links are hidden until the menu is opened by touch', async ({ page }) => {
     await page.goto('/');
-    const firstLink = primaryNav(page).getByRole('link', { name: PRIMARY_NAV[0]?.label ?? '' });
+    const firstLink = primaryNav(page).getByRole('link', { name: HOME_NAV[0]?.label ?? '' });
 
     await expect(menuButton(page)).toBeVisible();
     await expect(firstLink).toBeHidden();
@@ -100,7 +109,7 @@ test.describe('primary navigation (mobile menu)', () => {
     await expect(firstLink).toBeVisible();
     expect(await menuExpandedState(page)).toBe(true);
 
-    for (const item of PRIMARY_NAV) {
+    for (const item of HOME_NAV) {
       await expect(primaryNav(page).getByRole('link', { name: item.label })).toBeVisible();
     }
   });
@@ -125,7 +134,7 @@ test.describe('primary navigation (mobile menu)', () => {
   });
 
   test('navigates and marks the current page', async ({ page }) => {
-    const target = PRIMARY_NAV[1];
+    const target = HOME_NAV[1];
     if (target === undefined) throw new Error('PRIMARY_NAV needs at least two items.');
 
     await page.goto('/');

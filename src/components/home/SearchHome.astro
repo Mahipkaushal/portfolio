@@ -1,0 +1,71 @@
+---
+import { Search } from 'lucide-react';
+import { SITE_NAME } from '@/config/site';
+---
+
+<section
+  aria-labelledby="home-title"
+  class="flex min-h-[min(76svh,52rem)] flex-col items-center justify-center px-gutter py-20 text-center"
+>
+  <div class="mx-auto flex w-full max-w-3xl flex-col items-center">
+    <p class="mb-5 font-mono text-xs uppercase tracking-[0.24em] text-primary">
+      Personal engineering portfolio
+    </p>
+    <h1
+      id="home-title"
+      class="font-heading text-5xl font-semibold tracking-[-0.055em] text-foreground sm:text-6xl md:text-7xl"
+    >
+      {SITE_NAME}
+    </h1>
+    <p class="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+      Explore my projects, experience, and engineering notes.
+    </p>
+
+    <form
+      action="/search/"
+      method="get"
+      role="search"
+      class="group mt-10 flex min-h-14 w-full max-w-2xl items-center gap-3 rounded-full border border-border bg-card px-5 text-left shadow-raised transition-colors duration-200 hover:border-muted-foreground/60 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/30"
+    >
+      <Search
+        aria-hidden="true"
+        className="size-5 shrink-0 text-muted-foreground transition-colors group-focus-within:text-primary"
+      />
+      <label for="portfolio-query" class="sr-only">
+        Search this portfolio
+      </label>
+      <input
+        id="portfolio-query"
+        name="q"
+        type="search"
+        autocomplete="off"
+        placeholder="Search projects, technologies, experience..."
+        class="h-12 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/80"
+      />
+      <button
+        type="submit"
+        class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-secondary px-4 text-sm font-medium text-secondary-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        Search
+      </button>
+    </form>
+
+    <div class="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+      <a
+        href="/atlas/"
+        class="underline decoration-border underline-offset-4 transition-colors hover:text-primary-strong hover:decoration-primary"
+      >
+        Explore the Engineering Atlas
+      </a>
+      <span aria-hidden="true" class="text-border">
+        ·
+      </span>
+      <a
+        href="/work/"
+        class="underline decoration-border underline-offset-4 transition-colors hover:text-primary-strong hover:decoration-primary"
+      >
+        Browse selected work
+      </a>
+    </div>
+  </div>
+</section>

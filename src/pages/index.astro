@@ -1,35 +1,24 @@
 ---
 /**
- * Homepage. Every section is driven by content data and is left out while its
- * data is empty, so nothing renders until approved content exists. The page
- * is not indexed until a profile is published.
+ * Search-first homepage. The search route is intentionally provider-neutral:
+ * a future static/browser search adapter can be added without changing this
+ * page's layout or the site's content model.
  */
-import AtlasPreview from '@/components/home/AtlasPreview.astro';
-import CapabilityGroups from '@/components/home/CapabilityGroups.astro';
-import CareerOverview from '@/components/home/CareerOverview.astro';
-import ContactCta from '@/components/home/ContactCta.astro';
-import HomeHero from '@/components/home/HomeHero.astro';
-import SelectedWork from '@/components/home/SelectedWork.astro';
+import SearchHome from '@/components/home/SearchHome.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { buildAtlasGraph } from '@/lib/atlas/graph';
 import { content } from '@/lib/content';
 
-const [profile, domains, work, featuredWork, experience] = await Promise.all([
-  content.getProfile(),
-  content.getDomains(),
-  content.getWorkItems(),
-  content.getFeaturedWorkItems(),
-  content.getExperience(),
-]);
-const atlas = buildAtlasGraph(domains, work);
-const hasCapabilities = domains.some((domain) => domain.capabilities.length > 0);
+const profile = await content.getProfile();
 ---
 
-<BaseLayout theme="dark" description={profile?.summary} noindex={profile === null}>
-  <HomeHero profile={profile} />
-  {atlas.nodes.length > 0 && <AtlasPreview graph={atlas} />}
-  {featuredWork.length > 0 && <SelectedWork items={featuredWork} domains={domains} />}
-  {hasCapabilities && <CapabilityGroups domains={domains} />}
-  {experience.length > 0 && <CareerOverview entries={experience} />}
-  <ContactCta />
+<BaseLayout
+  theme="dark"
+  compactHeader
+  description={
+    profile?.summary ??
+    "Search Mahip Kaushal's engineering portfolio, projects, experience, and notes."
+  }
+  noindex={profile === null}
+>
+  <SearchHome />
 </BaseLayout>

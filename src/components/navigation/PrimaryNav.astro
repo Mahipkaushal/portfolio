@@ -18,8 +18,16 @@ import { PRIMARY_NAV } from '@/config/site';
 import { ariaCurrentFor } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
+interface Props {
+  compact?: boolean | undefined;
+}
+
+const { compact = false } = Astro.props;
 const currentPath = Astro.url.pathname;
 const menuId = 'primary-menu';
+const navItems = compact
+  ? PRIMARY_NAV.filter((item) => ['Work', 'Atlas', 'About', 'Contact'].includes(item.label))
+  : PRIMARY_NAV;
 ---
 
 <nav aria-label="Primary">
@@ -33,7 +41,7 @@ const menuId = 'primary-menu';
   </button>
   <div id={menuId} popover class="menu">
     <ul role="list" class="flex flex-wrap gap-1 max-md:flex-col">
-      {PRIMARY_NAV.map((item) => (
+      {navItems.map((item) => (
         <li>
           <a
             href={item.href}

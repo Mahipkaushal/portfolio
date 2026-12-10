@@ -2,6 +2,11 @@
 import { SITE_NAME } from '@/config/site';
 import PrimaryNav from './PrimaryNav.astro';
 
+interface Props {
+  compact?: boolean | undefined;
+}
+
+const { compact = false } = Astro.props;
 const isHome = Astro.url.pathname === '/';
 ---
 
@@ -14,6 +19,6 @@ const isHome = Astro.url.pathname === '/';
     >
       {SITE_NAME}
     </a>
-    <PrimaryNav />
+    <PrimaryNav compact={compact} />
   </div>
 </header>

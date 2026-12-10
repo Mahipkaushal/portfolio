@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const query = Astro.url.searchParams.get('q')?.trim() ?? '';
+---
+
+<BaseLayout title="Search" theme="dark" noindex>
+  <section class="mx-auto flex min-h-[min(70svh,46rem)] max-w-content flex-col items-center justify-center px-gutter py-20 text-center">
+    <p class="font-mono text-xs uppercase tracking-[0.2em] text-primary">Portfolio search</p>
+    <h1 class="mt-4 text-3xl font-semibold sm:text-4xl">
+      {query ? 'Search is not connected yet' : 'Search my portfolio'}
+    </h1>
+    {query && (
+      <p class="mt-4 max-w-xl break-words text-muted-foreground">
+        Your search for “{query}” is ready to use once the search index is connected.
+      </p>
+    )}
+    <p class="mt-4 max-w-xl text-muted-foreground">
+      The search interface is in place. Search results will be powered by a provider adapter when
+      the self-hosted index is ready.
+    </p>
+    <a
+      href="/"
+      class="mt-8 inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm font-medium transition-colors hover:border-primary hover:text-primary-strong"
+    >
+      Back to home
+    </a>
+  </section>
+</BaseLayout>
