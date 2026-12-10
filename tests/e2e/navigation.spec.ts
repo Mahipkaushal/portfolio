@@ -8,6 +8,11 @@ import { CONTACT_LINKS, PRIMARY_NAV } from '../../src/config/site';
 /** Below this width the primary nav collapses into the "Menu" popover (48rem). */
 const MOBILE_NAV_MAX_WIDTH = 767;
 
+/** The homepage intentionally keeps only its four highest-priority links. */
+const HOME_NAV = PRIMARY_NAV.filter((item) =>
+  ['Work', 'Atlas', 'About', 'Contact'].includes(item.label),
+);
+
 function isMobileNav(page: Page): boolean {
   return (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) <= MOBILE_NAV_MAX_WIDTH;
 }
@@ -57,7 +62,7 @@ test.describe('primary navigation (wide viewports)', () => {
   test('shows every link inline and hides the menu button', async ({ page }) => {
     await page.goto('/');
     await expect(menuButton(page)).toBeHidden();
-    for (const item of PRIMARY_NAV) {
+    for (const item of HOME_NAV) {
       await expect(primaryNav(page).getByRole('link', { name: item.label })).toBeVisible();
     }
   });
