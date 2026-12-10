@@ -5,7 +5,9 @@ const query = Astro.url.searchParams.get('q')?.trim() ?? '';
 ---
 
 <BaseLayout title="Search" theme="dark" noindex>
-  <section class="mx-auto flex min-h-[min(70svh,46rem)] max-w-content flex-col items-center justify-center px-gutter py-20 text-center">
+  <section
+    class="mx-auto flex min-h-[min(70svh,46rem)] max-w-content flex-col items-center justify-center px-gutter py-20 text-center"
+  >
     <p class="font-mono text-xs uppercase tracking-[0.2em] text-primary">Portfolio search</p>
     <h1 class="mt-4 text-3xl font-semibold sm:text-4xl">
       {query ? 'Search is not connected yet' : 'Search my portfolio'}

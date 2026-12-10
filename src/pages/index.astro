@@ -14,7 +14,10 @@ const profile = await content.getProfile();
 <BaseLayout
   theme="dark"
   compactHeader
-  description={profile?.summary ?? "Search Mahip Kaushal's engineering portfolio, projects, experience, and notes."}
+  description={
+    profile?.summary ??
+    "Search Mahip Kaushal's engineering portfolio, projects, experience, and notes."
+  }
   noindex={profile === null}
 >
   <SearchHome />
