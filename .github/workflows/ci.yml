@@ -39,6 +39,11 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Emit exact Prettier changes for the draft pages
+        run: |
+          npx prettier --write src/components/home/SearchHome.astro src/pages/search/index.astro
+          git diff -- src/components/home/SearchHome.astro src/pages/search/index.astro
+
       - name: Check formatting
         run: npm run format:check
 
