@@ -1,16 +1,6 @@
 ---
 /**
- * Primary site navigation.
- *
- * Wide viewports: links shown inline.
- * Narrow viewports: links live in a native popover opened by a "Menu" button.
- * The Popover API supplies open/close, Escape, light dismiss, focus return,
- * and the button's expanded state, so this component ships no JavaScript.
- * Browsers without popover support show the links at all widths.
- *
- * Styling is Tailwind, except the small scoped block below: it must override
- * the browser's built-in popover styles inside a feature query and a media
- * query, which utilities cannot express cleanly. See ADR 0007.
+ * Primary site navigation. Uses the native Popover API for the mobile menu.
  */
 import { Menu } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
@@ -18,10 +8,17 @@ import { PRIMARY_NAV } from '@/config/site';
 import { ariaCurrentFor } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
 const currentPath = Astro.url.pathname;
 const menuId = 'primary-menu';
+const navItems = compact
+  ? PRIMARY_NAV.filter((item) => ['Work', 'Atlas', 'About', 'Contact'].includes(item.label))
+  : PRIMARY_NAV;
 ---
-
 <nav aria-label="Primary">
   <button
     type="button"
@@ -33,7 +30,7 @@ const menuId = 'primary-menu';
   </button>
   <div id={menuId} popover class="menu">
     <ul role="list" class="flex flex-wrap gap-1 max-md:flex-col">
-      {PRIMARY_NAV.map((item) => (
+      {navItems.map((item) => (
         <li>
           <a
             href={item.href}
@@ -47,15 +44,10 @@ const menuId = 'primary-menu';
     </ul>
   </div>
 </nav>
-
 <style>
   @supports selector(:popover-open) {
     @media (width < 48rem) {
-      .menu-toggle {
-        display: inline-flex;
-      }
-
-      /* The open popover: a panel anchored below the sticky header. */
+      .menu-toggle { display: inline-flex; }
       .menu {
         position: fixed;
         inset: var(--spacing-header) 0 auto 0;
@@ -69,13 +61,8 @@ const menuId = 'primary-menu';
         color: var(--popover-foreground);
         box-shadow: var(--elevation);
       }
-
-      .menu::backdrop {
-        background-color: rgb(0 0 0 / 0.35);
-      }
+      .menu::backdrop { background-color: rgb(0 0 0 / 0.35); }
     }
-
-    /* Wide viewports: the popover is never opened; show it inline. */
     @media (width >= 48rem) {
       .menu {
         display: block;
