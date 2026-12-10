@@ -69,7 +69,9 @@ test.describe('primary navigation (wide viewports)', () => {
     await expect(primaryNav(page).getByRole('link', { name: 'Lab' })).toHaveCount(0);
   });
 
-  test('interior pages retain every navigation link and mark the current page', async ({ page }) => {
+  test('interior pages retain every navigation link and mark the current page', async ({
+    page,
+  }) => {
     await page.goto('/about/');
     for (const item of PRIMARY_NAV) {
       const link = primaryNav(page).getByRole('link', { name: item.label });
