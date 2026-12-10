@@ -14,52 +14,35 @@ test.describe('with fixture content', () => {
     test.skip(!isFixtureBuild(test.info()), 'Needs the fixture build.');
   });
 
-  test('homepage renders each section from content, in order', async ({ page }) => {
+  test('homepage renders the search-first layout without content sections', async ({ page }) => {
     await page.goto('/');
 
     await expect(page.locator('h1')).toHaveText('Mahip Kaushal');
-    await expect(page.getByText('Fixture headline.', { exact: false })).toBeVisible();
+    await expect(page.getByText('Explore my projects, experience, and engineering notes.')).toBeVisible();
 
-    expect(await headingTexts(page, 'main h2')).toEqual([
-      'Engineering domains',
-      'Selected work',
-      'Capabilities by domain',
-      'Career',
-      'Get in touch',
-    ]);
+    const search = page.getByRole('search');
+    await expect(search).toBeVisible();
+    await expect(search).toHaveAttribute('action', '/search/');
+    await expect(search).toHaveAttribute('method', 'get');
+    await expect(search.getByRole('searchbox', { name: 'Search this portfolio' })).toHaveAttribute(
+      'name',
+      'q',
+    );
+    await expect(search.getByRole('button', { name: 'Search' })).toBeVisible();
 
-    const atlas = page.locator('#atlas');
-    expect(await headingTexts(page, '#atlas h3')).toEqual([
-      'Fixture Domain Alpha',
-      'Fixture Domain Beta',
-      'Fixture Domain Delta',
-      'Fixture Domain Epsilon',
-    ]);
-    await expect(atlas.getByRole('link', { name: 'Open the full atlas' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Explore the Engineering Atlas' })).toHaveAttribute(
       'href',
       '/atlas/',
     );
+    await expect(page.getByRole('link', { name: 'Browse selected work' })).toHaveAttribute(
+      'href',
+      '/work/',
+    );
 
-    // Featured items follow featuredOrder; drafts never appear.
-    expect(await headingTexts(page, '#work h3')).toEqual([
-      'Fixture Work Item One',
-      'Fixture Work Item Two',
-    ]);
-    // Cards state the primary domain, attribution, and one contribution.
-    const firstCard = page.locator('#work li').first();
-    await expect(firstCard).toContainText('Fixture Domain Alpha');
-    await expect(firstCard).toContainText(
-      'Backend owner and integrator at Example Organisation (fixture), for Example Client (fixture)',
-    );
-    await expect(firstCard).toContainText(
-      'Placeholder sentence describing one specific contribution.',
-    );
+    // The old content-led sections are intentionally no longer on the homepage.
+    await expect(page.locator('#atlas, #work, #career')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText('Fixture headline.');
     await expect(page.locator('main')).not.toContainText('draft');
-
-    expect(await headingTexts(page, '#career h3')).toEqual([
-      'Fixture Role (current)',
-      'Fixture Role (previous)',
-    ]);
   });
 
   test('experience lists roles most recent first with consistent dates', async ({ page }) => {
